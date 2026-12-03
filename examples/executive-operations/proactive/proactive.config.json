@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "proactivity_level": 1,
+  "timezone": "America/Argentina/Buenos_Aires",
+  "sources": [
+    {
+      "id": "calendar",
+      "kind": "calendar",
+      "system": "Calendario corporativo (demo)",
+      "interface": "native-connector",
+      "access": "read",
+      "status": "connected",
+      "classification": "internal",
+      "owner": "Gerencia general",
+      "approval": "DEC-003",
+      "verified": "2026-11-09",
+      "notes": "Solo el calendario laboral de la gerencia general."
+    },
+    {
+      "id": "mail",
+      "kind": "mail",
+      "system": "Correo corporativo (demo)",
+      "interface": "native-connector",
+      "access": "read",
+      "status": "connected",
+      "classification": "confidential",
+      "owner": "Gerencia general",
+      "approval": "DEC-003",
+      "verified": "2026-11-09",
+      "notes": "Lectura y búsqueda. Las herramientas de envío están bloqueadas en la interfaz."
+    },
+    {
+      "id": "documents",
+      "kind": "documents",
+      "system": "Unidad compartida de gerencia (demo)",
+      "interface": "native-connector",
+      "access": "read",
+      "status": "connected",
+      "classification": "internal",
+      "owner": "Administración",
+      "approval": "DEC-003",
+      "verified": "2026-11-09",
+      "notes": "Solo la carpeta de gerencia. Sin legajos ni liquidaciones."
+    },
+    {
+      "id": "helpdesk-export",
+      "kind": "helpdesk",
+      "system": "Mesa de ayuda (demo)",
+      "interface": "manual",
+      "access": "read",
+      "status": "connected",
+      "classification": "internal",
+      "owner": "Jefatura de soporte técnico",
+      "approval": "",
+      "verified": "2026-11-13",
+      "notes": "Exportación semanal agregada que Soporte deja en 99-inbox. Sin datos de abonados."
+    },
+    {
+      "id": "crm",
+      "kind": "crm",
+      "system": "CRM (demo)",
+      "interface": "mcp",
+      "access": "read",
+      "status": "planned",
+      "classification": "confidential",
+      "owner": "_PENDING_",
+      "approval": "",
+      "verified": "",
+      "notes": "Candidato a nivel 3. Falta autorización de la gerencia comercial."
+    },
+    {
+      "id": "erp",
+      "kind": "erp",
+      "system": "ERP (demo)",
+      "interface": "adapter",
+      "access": "read",
+      "status": "planned",
+      "classification": "confidential",
+      "owner": "_PENDING_",
+      "approval": "",
+      "verified": "",
+      "notes": "Sin API utilizable. Se evaluará un reporte programado de solo lectura."
+    },
+    {
+      "id": "monitoring",
+      "kind": "monitoring",
+      "system": "Monitoreo de red (demo)",
+      "interface": "api",
+      "access": "read",
+      "status": "planned",
+      "classification": "internal",
+      "owner": "_PENDING_",
+      "approval": "",
+      "verified": "",
+      "notes": "Solo disponibilidad agregada por enlace troncal."
+    }
+  ],
+  "runtimes": [
+    {
+      "id": "manual",
+      "kind": "manual",
+      "owner": "",
+      "approval": "",
+      "notes": "A person asks the assistant in a session."
+    }
+  ],
+  "channels": [
+    {
+      "id": "session",
+      "kind": "interactive"
+    },
+    {
+      "id": "brain",
+      "kind": "file"
+    }
+  ],
+  "notifications": {
+    "quiet_hours": {
+      "start": "19:30",
+      "end": "07:00"
+    },
+    "quiet_days": [
+      "sat",
+      "sun"
+    ],
+    "max_per_day": 6,
+    "group_window_minutes": 60,
+    "dedup_window_hours": 24,
+    "snooze_default_hours": 24,
+    "escalation": {
+      "enabled": false,
+      "after_days": 5,
+      "approval": ""
+    }
+  },
+  "external_actions": {
+    "mode": "draft-only",
+    "approval": ""
+  },
+  "policies": {
+    "ai": "02-organization/ai-policy.md",
+    "privacy": "docs/privacy-boundaries.md"
+  },
+  "automations": {}
+}

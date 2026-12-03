@@ -1,0 +1,18 @@
+{
+	"nodes":[
+		{"id":"exec-title","type":"text","x":-40,"y":-240,"width":1240,"height":150,"text":"# Executive command center\n\nThis canvas is a **launcher**, not a copy of the knowledge. Each card opens the real Markdown file that holds the fact; editing happens there, not here. Rows, left to right: today, this week, this period. If Canvas disappears, nothing is lost: see `10-management/command-center.md`."},
+		{"id":"exec-priorities","type":"file","file":"10-management/priorities.md","x":0,"y":0,"width":260,"height":100},
+		{"id":"exec-briefs","type":"file","file":"10-management/briefs/README.md","x":300,"y":0,"width":260,"height":100},
+		{"id":"exec-commitments","type":"file","file":"07-delivery/action-items.md","x":600,"y":0,"width":260,"height":100},
+		{"id":"exec-meetings","type":"file","file":"01-meetings/README.md","x":900,"y":0,"width":260,"height":100},
+		{"id":"exec-projects","type":"file","file":"03-work/INDEX.md","x":0,"y":140,"width":260,"height":100},
+		{"id":"exec-risks","type":"file","file":"07-delivery/current-status.md","x":300,"y":140,"width":260,"height":100},
+		{"id":"exec-decisions","type":"file","file":"06-decisions/decision-log.md","x":600,"y":140,"width":260,"height":100},
+		{"id":"exec-reports","type":"file","file":"10-management/reports/README.md","x":900,"y":140,"width":260,"height":100},
+		{"id":"exec-indicators","type":"file","file":"10-management/indicators.md","x":0,"y":280,"width":260,"height":100},
+		{"id":"exec-objectives","type":"file","file":"10-management/objectives.md","x":300,"y":280,"width":260,"height":100},
+		{"id":"exec-processes","type":"file","file":"10-management/processes.md","x":600,"y":280,"width":260,"height":100},
+		{"id":"exec-command-center","type":"file","file":"10-management/command-center.md","x":900,"y":280,"width":260,"height":100}
+	],
+	"edges":[]
+}
