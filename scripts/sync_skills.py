@@ -23,6 +23,11 @@ What it does:
   4. Rewrites the generated skills block in `OPENCODE.md` (between the
      BEGIN/END GENERATED SKILLS sentinels) with the projected skill list.
 
+  5. Projects the optional skill packs the instance asked for. A pack lives in
+     `.github/skill-packs/<pack>/` and is projected only when `brain.config.json`
+     lists it under `skill_packs`. Nothing is listed by default, so a brain that
+     never asked for a pack never sees its skills.
+
 Idempotent. Run after every harness release adoption.
 
 Two safety rules, both of which cost something to learn:
@@ -48,6 +53,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CFG = ROOT / "brain.config.json"
 EXTERNAL = ROOT / ".github" / "skills-external"
 INTERNAL = ROOT / ".github" / "skills"
+PACKS = ROOT / ".github" / "skill-packs"
 LOCK = ROOT / "skills-lock.json"
 PROJECTIONS = [ROOT / ".claude" / "skills",
                ROOT / ".codex" / "skills",
@@ -130,10 +136,15 @@ def internal_skills():
     rather than silently ignored, because the author would otherwise only find
     out when the skill never triggers.
     """
-    if not INTERNAL.is_dir():
+    return skills_in(INTERNAL)
+
+
+def skills_in(base: pathlib.Path):
+    """Skills directly under `base`, in either supported shape, sorted by name."""
+    if not base.is_dir():
         return []
     found = []
-    for p in sorted(INTERNAL.iterdir(), key=lambda p: p.name):
+    for p in sorted(base.iterdir(), key=lambda p: p.name):
         if p.name.startswith("."):
             continue
         if p.is_dir():
@@ -145,6 +156,23 @@ def internal_skills():
         elif p.suffix == ".md" and p.name != "README.md":
             found.append(p)
     return found
+
+
+def pack_skills(packs: list[str]):
+    """(pack, skill_path) for every skill of every requested pack.
+
+    A requested pack that does not exist is returned by name in the second
+    list rather than ignored: the author would otherwise only find out when a
+    skill never triggers.
+    """
+    found, unknown = [], []
+    for pack in packs:
+        base = PACKS / pack
+        if not base.is_dir():
+            unknown.append(pack)
+            continue
+        found += [(pack, p) for p in skills_in(base)]
+    return found, unknown
 
 
 def clear_generated(proj: pathlib.Path) -> None:
@@ -174,10 +202,20 @@ def clear_generated(proj: pathlib.Path) -> None:
             shutil.rmtree(child)
 
 
-def regenerate_projections():
+def regenerate_projections(packs: list[str] | None = None):
     entries = []  # (name, kind, source_path)
     for f in internal_skills():
         entries.append((f.stem, "internal", f))
+    taken = {name for name, _, _ in entries}
+    found, _ = pack_skills(packs or [])
+    for pack, f in found:
+        if f.stem in taken:
+            # Internal skills are the source of truth on a name conflict.
+            print(f"WARNING: pack skill {pack}/{f.stem} shadowed by an existing "
+                  "skill of the same name; not projected.")
+            continue
+        taken.add(f.stem)
+        entries.append((f.stem, f"pack:{pack}", f))
     if EXTERNAL.is_dir():
         for d in sorted(EXTERNAL.iterdir()):
             if d.is_dir() and (d / "SKILL.md").exists():
@@ -231,7 +269,11 @@ def render_opencode_skills_block(entries):
     lines = ["The governed skills below are projected into `.opencode/skills/`. "
              "Internal skills are the source of truth and take precedence over "
              "external synced skills on name conflicts.", ""]
-    for kind, title in (("internal", "Internal skills"), ("external", "External synced skills")):
+    pack_kinds = sorted({k for _, k, _ in entries if k.startswith("pack:")})
+    groups = ([("internal", "Internal skills")]
+              + [(k, f"Skill pack `{k.split(':', 1)[1]}`") for k in pack_kinds]
+              + [("external", "External synced skills")])
+    for kind, title in groups:
         rows = [(n, skill_description(s)) for n, k, s in entries if k == kind]
         if not rows:
             continue
@@ -288,7 +330,9 @@ def main() -> int:
     if wanted:
         LOCK.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
 
-    entries = regenerate_projections()
+    packs = cfg.get("skill_packs", [])
+    _, unknown_packs = pack_skills(packs)
+    entries = regenerate_projections(packs)
     ensure_antigravity_rules()
     render_opencode_skills_block(entries)
     print(f"[proj] {len(entries)} skills projected to .claude/ .codex/ .agents/ .opencode/")
@@ -300,9 +344,12 @@ def main() -> int:
         print("         Re-run with `--force` to take upstream anyway.")
     if missing:
         print(f"WARNING: not found in harness: {', '.join(missing)}")
+    if unknown_packs:
+        print(f"WARNING: skill pack(s) listed in brain.config.json but absent from "
+              f".github/skill-packs/: {', '.join(unknown_packs)}")
     # A kept skill must not exit 0: the degradation is otherwise invisible in CI,
     # which is the whole reason the guard exists.
-    return 1 if (missing or degraded) else 0
+    return 1 if (missing or degraded or unknown_packs) else 0
 
 
 if __name__ == "__main__":

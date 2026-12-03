@@ -13,13 +13,20 @@ Profiles preselect active modules in brain.config.json:
   consulting-company    a consultancy's own brain across clients (capability
                         register on by default)
   client-engagement     a single client engagement, full traceability
+  executive-management  a manager's brain behind an executive AI assistant:
+                        `10-management` on, the executive skill pack enabled,
+                        and an assistant configuration created from the example
   full                  everything on (default)
 
 `maps` (Obsidian Canvas views) defaults on for every profile; `14-people`
 (Person/Team navigation entities) defaults on only for `team`,
 `engineering-management`, and `consulting-company`. Both ship their files
 statically — this script only flips the config flag, same as
-`12-capabilities`.
+`12-capabilities`. `10-management` (priorities, objectives, indicators, the
+command center) is on only for `executive-management`. `proactive` (sources,
+channels, runtimes and the automation catalog) is available to every profile
+and on by default only for `executive-management`; with it on, every automation
+still starts disabled.
 
 The script replaces the __ORG_NAME__ placeholder, stamps the founding DEC
 date, writes the config, and lists module folders that can be deleted for the
@@ -31,6 +38,7 @@ import argparse
 import datetime
 import json
 import pathlib
+import shutil
 import sys
 
 PLACEHOLDER = "__ORG_NAME__"
@@ -50,7 +58,8 @@ TEXT_EXT = {".md", ".yml", ".yaml", ".toml", ".txt", ".json"}
 # baseline so a missing key can't silently slip through unnoticed.
 _BASELINE = {"03-work": True, "04-architecture": True, "05-requirements": True,
              "07-delivery": True, "08-vendors": True, "02-organization": True,
-             "12-capabilities": False, "maps": True, "14-people": False}
+             "12-capabilities": False, "maps": True, "14-people": False,
+             "10-management": False, "proactive": False}
 _PROFILE_DIFFS: dict[str, dict[str, bool] | None] = {
     "consulting": {},
     "delivery-oversight": {"04-architecture": False, "02-organization": False},
@@ -59,6 +68,11 @@ _PROFILE_DIFFS: dict[str, dict[str, bool] | None] = {
     "engineering-management": {"08-vendors": False, "14-people": True},
     "consulting-company": {"12-capabilities": True, "14-people": True},
     "client-engagement": {},
+    # A manager outside engineering: the assistant's knowledge base. Requirements
+    # traceability is off; people-as-entities stays off on purpose, because a
+    # manager's brain is exactly where personnel data tends to accumulate.
+    "executive-management": {"05-requirements": False, "10-management": True,
+                             "proactive": True},
     # The shared organization layer: company context, conventions, policy and
     # org-wide decisions. No work units — a team's work lives in that team's own
     # brain, which references this one as a source of record.
@@ -70,6 +84,45 @@ _PROFILE_DIFFS: dict[str, dict[str, bool] | None] = {
 PROFILES = {name: ({**_BASELINE, **diff} if diff is not None else {})
             for name, diff in _PROFILE_DIFFS.items()}
 CORE = ["00-context", "01-meetings", "06-decisions", "09-references", "99-inbox", "memory"]
+
+# Skill packs a profile enables. A pack is projected by `make sync-skills` only
+# when the instance lists it in `skill_packs`, so a profile that does not ask
+# for one never sees its skills.
+PROFILE_SKILL_PACKS = {"executive-management": ["executive"]}
+EXEC_CONFIG = pathlib.Path("10-management") / "executive.config.json"
+EXEC_EXAMPLE = pathlib.Path("10-management") / "executive.config.example.json"
+PRO_CONFIG = pathlib.Path("proactive") / "proactive.config.json"
+PRO_EXAMPLE = pathlib.Path("proactive") / "proactive.config.example.json"
+
+
+def ensure_from_example(root: pathlib.Path, target: pathlib.Path,
+                        example: pathlib.Path, dry_run: bool) -> bool:
+    """Create an instance-owned file from its shipped example, once."""
+    if (root / target).exists() or not (root / example).is_file():
+        return False
+    if not dry_run:
+        shutil.copy2(root / example, root / target)
+    return True
+
+
+def ensure_executive_config(root: pathlib.Path, language: str,
+                            dry_run: bool) -> bool:
+    """Create the assistant configuration from the example, once.
+
+    The example is the template's; the configuration is the instance's. Shipping
+    only the example is what keeps a release from ever conflicting with a
+    client's settings, and an existing configuration is never overwritten.
+    """
+    target, example = root / EXEC_CONFIG, root / EXEC_EXAMPLE
+    if target.exists() or not example.is_file():
+        return False
+    if not dry_run:
+        shutil.copy2(example, target)
+        cfg = json.loads(target.read_text(encoding="utf-8"))
+        cfg.setdefault("principal", {})["language"] = language
+        target.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n",
+                          encoding="utf-8")
+    return True
 
 
 def _inactive(target: str, modules: dict) -> bool:
@@ -149,6 +202,10 @@ def main() -> int:
             cfg["modules"][mod] = True
         elif overrides:
             cfg["modules"][mod] = overrides.get(mod, False)
+    packs = PROFILE_SKILL_PACKS.get(args.profile, [])
+    if packs:
+        # Added to the instance's own config, never to the shipped file.
+        cfg["skill_packs"] = sorted(set(cfg.get("skill_packs", [])) | set(packs))
     if not args.dry_run:
         cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
 
@@ -169,6 +226,12 @@ def main() -> int:
 
     if prune_home_optional_links(root, cfg["modules"], args.dry_run):
         changed.append(pathlib.Path("Home.md"))
+    if cfg["modules"].get("10-management") and ensure_executive_config(
+            root, cfg.get("language", "en"), args.dry_run):
+        changed.append(EXEC_CONFIG)
+    if cfg["modules"].get("proactive") and ensure_from_example(
+            root, PRO_CONFIG, PRO_EXAMPLE, args.dry_run):
+        changed.append(PRO_CONFIG)
 
     verb = "Would update" if args.dry_run else "Updated"
     for c in changed:
@@ -185,7 +248,13 @@ def main() -> int:
     print("\nNext steps:")
     print("  1. Run the bootstrap skill (.github/skills/bootstrap_company_brain.md)")
     print("  2. make validate")
-    print("  3. Register code repos in 04-architecture/repos.yaml, then: make workspace")
+    if packs:
+        print(f"  3. make sync-skills   (projects the skill pack: {', '.join(packs)})")
+        print(f"  4. Fill in {EXEC_CONFIG} (the principal) and {PRO_CONFIG}")
+        print("     (sources, all planned and read-only), then follow")
+        print("     docs/executive/implementation/implementation-checklist.md")
+    else:
+        print("  3. Register code repos in 04-architecture/repos.yaml, then: make workspace")
     return 0
 
 

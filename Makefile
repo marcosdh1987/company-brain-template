@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help init validate index workspace stats sync-skills opencode opencode-doctor new-view
+.PHONY: help init validate test index workspace stats sync-skills export-executive proactive-init automations automation-plan automation-run release-check opencode opencode-doctor new-view
 
 # OpenCode runtime: load ./.env, else the harness .env (same variable contract).
 HARNESS_SOURCE ?= ../ml-python-base
@@ -9,12 +9,15 @@ OPENCODE_ENV ?= $(firstword $(wildcard .env $(HARNESS_SOURCE)/.env))
 help:  ## Show available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
-init:  ## Instantiate: make init ORG="Acme Inc." [PROFILE=consulting|delivery-oversight|development|full|team|engineering-management|consulting-company|client-engagement|org-layer]
+init:  ## Instantiate: make init ORG="Acme Inc." [PROFILE=consulting|delivery-oversight|development|full|team|engineering-management|consulting-company|client-engagement|org-layer|executive-management]
 	@test -n "$(ORG)" || (echo "Usage: make init ORG=\"Acme Inc.\" [PROFILE=full]" && exit 1)
 	python3 scripts/init_brain.py --org "$(ORG)" --profile "$(or $(PROFILE),full)"
 
 validate:  ## Structure (per config), links, duplicate IDs, Canvas links, work-unit frontmatter, index staleness, debt
 	python3 scripts/validate_structure.py
+
+test:  ## Run the template's own tests (standard library only)
+	python3 -m unittest discover -s tests -v
 
 index:  ## Regenerate generated indexes (03-work, 06-decisions, 05-requirements)
 	python3 scripts/build_indexes.py
@@ -30,6 +33,27 @@ print('Files and words per active module:'); \
 
 sync-skills:  ## Sync working skills from the harness + regenerate tool projections
 	python3 scripts/sync_skills.py
+
+export-executive:  ## Export executive skills for a chat interface: make export-executive [SET=pilot|full] [SKILL=name] [LAYOUT=folder|root] [WITH_PROFILE=1]
+	python3 scripts/export_skill_pack.py --pack executive --set "$(or $(SET),full)" --layout "$(or $(LAYOUT),folder)" $(if $(SKILL),--skill "$(SKILL)") $(if $(WITH_PROFILE),--with-profile)
+
+proactive-init:  ## Create proactive/proactive.config.json from the example (never overwrites)
+	@if [ -f proactive/proactive.config.json ]; then echo "proactive/proactive.config.json already exists; left untouched"; \
+	else cp proactive/proactive.config.example.json proactive/proactive.config.json && echo "Created proactive/proactive.config.json. Set \"proactive\": true in brain.config.json, then: make validate"; fi
+
+automations:  ## List the automation catalog as this instance sees it
+	@python3 scripts/proactive.py list
+
+automation-plan:  ## Dry run of one automation, writes nothing: make automation-plan ID=daily_brief
+	@test -n "$(ID)" || (echo "Usage: make automation-plan ID=<automation-id>" && exit 1)
+	@python3 scripts/proactive.py plan "$(ID)"
+
+automation-run:  ## Manual run of one automation (records it, hands off to the assistant): make automation-run ID=daily_brief [DRY_RUN=1]
+	@test -n "$(ID)" || (echo "Usage: make automation-run ID=<automation-id> [DRY_RUN=1]" && exit 1)
+	@python3 scripts/proactive.py run "$(ID)" $(if $(DRY_RUN),--dry-run)
+
+release-check:  ## Before publishing: nothing instance-specific, personal or stray would ship
+	python3 scripts/release_check.py
 
 new-view:  ## Create a new empty Canvas view: make new-view NAME=my-view
 	@test -n "$(NAME)" || (echo "Usage: make new-view NAME=my-view" && exit 1)

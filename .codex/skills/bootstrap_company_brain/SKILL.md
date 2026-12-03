@@ -15,7 +15,8 @@ mining cannot answer; never invent domain facts.
 
 - Organization name, engagement profile (`consulting` /
   `delivery-oversight` / `development` / `team` / `engineering-management` /
-  `consulting-company` / `client-engagement` / `full`), and the contact who
+  `consulting-company` / `client-engagement` / `org-layer` /
+  `executive-management` / `full`), and the contact who
   will own the brain.
 - Read access to available sources: repos, docs, contracts, transcripts.
 - 60–90 min of interview time with 1–2 senior people (can be async).
@@ -46,7 +47,13 @@ mining cannot answer; never invent domain facts.
    approved (when the module is active); every active module's owner named
    in `ownership.md`; DEC-001 completed with real date and deciders; if the
    org has code repos, `04-architecture/repos.yaml` populated.
-7. **Gate.** `make validate` green. Hand the team the adoption snippet
+7. **Executive profile only.** `make sync-skills` to project the executive
+   skill pack; fill `10-management/executive.config.json` (the principal) and
+   `proactive/proactive.config.json` (every source starts `planned` and
+   read-only, every automation disabled); get the AI policy approved before any
+   connector is authorized. Follow
+   `docs/executive/implementation/implementation-checklist.md`.
+8. **Gate.** `make validate` green. Hand the team the adoption snippet
    (`examples/`) and, for development profiles, run `make workspace` once to
    verify the layout.
 

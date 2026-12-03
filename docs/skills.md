@@ -1,7 +1,8 @@
 # Skills: internal, external, and tool projections
 
 The brain is a repository people and agents work in daily — it deserves a
-working harness, without duplicating the engineering one. Three layers:
+working harness, without duplicating the engineering one. Three layers, plus an
+optional fourth (skill packs):
 
 ## 1. Internal lifecycle skills (`.github/skills/`)
 
@@ -21,6 +22,28 @@ hoping the agent reconstructs it. A folder without `SKILL.md` is not a skill:
 `make sync-skills` reports it and skips it. Executable bits survive the
 projection, so a bundled `.sh` stays runnable in every tool's view. Full
 authoring procedure: [`.github/skills/README.md`](../.github/skills/README.md).
+
+## 1b. Skill packs (`.github/skill-packs/`)
+
+An optional set of skills for one kind of user, projected only when the
+instance lists the pack in `brain.config.json`:
+
+```json
+"skill_packs": ["executive"]
+```
+
+Nothing is listed by default, so a brain that never asked for a pack never
+sees its skills. `make init PROFILE=executive-management` adds the key. The
+pack's own `README.md` is its contract: the rules its skills share, written
+once. A pack skill has the same two shapes as a lifecycle skill, and on a name
+conflict the lifecycle skill wins. Details:
+[`.github/skill-packs/README.md`](../.github/skill-packs/README.md).
+
+A chat interface that cannot read this repository gets the pack through
+`make export-executive` (`SET=pilot`, `SET=full` or `SKILL=<name>`): one
+reproducible ZIP per skill, with names and frontmatter adapted to the stricter
+upload rules, and no organization's data inside. See
+[`executive/interfaces.md`](executive/interfaces.md).
 
 ## 2. External working skills (`.github/skills-external/`)
 

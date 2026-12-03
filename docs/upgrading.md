@@ -53,6 +53,8 @@ the templates; your instance owns the content.**
 | `_templates/`, `01-meetings/minutes/*-template.md` | `01-meetings/` content, `09-references/`, `99-inbox/` |
 | `.github/skills/`, `docs/` | your own runbooks, conventions and hubs |
 | `CHANGELOG.md` | `brain.config.json` |
+| `.github/skill-packs/`, `10-management/executive.config.example.json` | `10-management/executive.config.json`, and every register under `10-management/` |
+| `proactive/automation-catalog.json`, `proactive/proactive.config.example.json` | `proactive/proactive.config.json` |
 
 Two of those are worth knowing precisely:
 
@@ -64,6 +66,15 @@ Two of those are worth knowing precisely:
   keys to it. Template-level knobs (`work_unit_page`, `fail_on_secrets`) are
   code defaults you may *add* to opt out of — they do not ship in the file,
   precisely so a new knob never becomes a merge conflict in every instance.
+
+- **`10-management/executive.config.json` and `proactive/proactive.config.json`
+  are yours too.** The template ships only their `.example.json`; `make init`
+  creates your files from them once and never overwrites them. The automation
+  catalog is the template's: a release may add an automation or tighten a
+  default, and your file only records what you enabled and overrode. When a release adds a setting, it appears in
+  the example and in the release notes, and you add it to your own file.
+  `skill_packs` follows the same rule as the other knobs: `make init` writes
+  it into your `brain.config.json`, and the shipped file never carries it.
 
 ## Contributing back
 

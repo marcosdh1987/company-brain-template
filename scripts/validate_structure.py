@@ -11,6 +11,13 @@ Checks:
       node content are never checked — a Canvas belongs to whoever edits it)
     - work units carry a unit page with complete, in-vocabulary frontmatter
     - the generated indexes are not stale
+    - if `proactive` is active: the instance's sources, channels, runtimes and
+      automations honour their contract (read-only unless a decision says
+      otherwise, nothing unattended or outward without an accepted decision,
+      no credentials)
+    - if `10-management` is active: the executive assistant's configuration
+      exists and matches what is actually connected
+    - no document or archive sits at the repository root, tracked or not
   reported as debt (never fail the build):
     - decisions without a Source field
     - status-marker counts (CONFIRMED / PENDING VALIDATION / INFERRED /
@@ -22,6 +29,8 @@ Checks:
       files, and missing status markers where the unit's type owes them
     - possible secrets (path and category only, never the value); set
       `fail_on_secrets: true` in brain.config.json to make them fail
+    - executive configuration debt: `_PENDING_` settings, an enterprise system
+      connected below adoption level 3
 """
 from __future__ import annotations
 
@@ -33,6 +42,8 @@ import sys
 import urllib.parse
 from collections import Counter, defaultdict
 
+import executive_config
+import proactive
 from _brain import ROOT, parse_frontmatter, unit_page, work_units
 
 ALWAYS_REQUIRED = ["README.md", "START_HERE.md", "AGENTS.md", "CLAUDE.md",
@@ -68,6 +79,15 @@ MODULE_REQUIRED = {
     "maps": ["maps/README.md", "maps/home.canvas", "maps/_templates/blank.canvas"],
     "14-people": ["14-people/README.md", "14-people/_templates/person.md",
                   "14-people/_templates/team.md"],
+    "10-management": ["10-management/README.md", "10-management/command-center.md",
+                      "10-management/priorities.md", "10-management/objectives.md",
+                      "10-management/indicators.md", "10-management/processes.md",
+                      "10-management/adoption-log.md",
+                      "10-management/briefs/README.md",
+                      "10-management/reports/README.md"],
+    "proactive": ["proactive/README.md", "proactive/automation-catalog.json",
+                  "proactive/proactive.config.example.json",
+                  "proactive/state/README.md"],
 }
 
 STATUSES = ["CONFIRMED", "PENDING VALIDATION", "INFERRED", "SUPERSEDED", "BLOCKED"]
@@ -103,6 +123,11 @@ SKIP_PARTS = {".git", ".superpowers", "_to_delete", "node_modules", "worktrees"}
 # Process artifacts (specs/plans), not canonical brain content — they quote
 # markdown-with-links as example text, which isn't meant to resolve here.
 SKIP_PREFIXES = ("docs/superpowers/",)
+# An example is a synthetic instance with its own ID space: its DEC-001 is not
+# this brain's DEC-001. Links inside it are still resolved like any other file.
+ID_SKIP_PREFIXES = ("examples/",)
+STRAY_ROOT_SUFFIXES = {".docx", ".doc", ".pdf", ".xlsx", ".xls", ".pptx",
+                       ".zip", ".log"}
 
 
 def nested_checkout(p: pathlib.Path) -> bool:
@@ -318,7 +343,8 @@ def main() -> int:
     except FileNotFoundError:
         print("ERROR: brain.config.json not found"); return 1
     modules = cfg.get("modules", {})
-    namespaces = cfg.get("id_namespaces", ["DEC", "SRC", "ACT", "Q", "REQ-FUN", "REQ-NFR", "BR"])
+    namespaces = cfg.get("id_namespaces", ["DEC", "SRC", "ACT", "Q", "REQ-FUN", "REQ-NFR", "BR",
+                                           "OBJ", "KPI"])
 
     errors: list[str] = []
     canvas_debt: list[str] = []
@@ -363,7 +389,9 @@ def main() -> int:
             # em-dash; the link is correct, so decode before resolving.
             if not (md.parent / urllib.parse.unquote(target)).resolve().exists():
                 errors.append(f"{rel}: broken link -> {target}")
-        if "template" not in md.name and "_templates" not in str(rel) and md.name != "INDEX.md":
+        if "template" not in md.name and "_templates" not in str(rel) \
+           and md.name != "INDEX.md" \
+           and not rel.as_posix().startswith(ID_SKIP_PREFIXES):
             for m in id_def_re.finditer(text):
                 id_defs[m.group(1)].append(str(rel))
 
@@ -384,6 +412,32 @@ def main() -> int:
 
     work_errors, work_debt = check_work_units()
     errors += work_errors
+
+    exec_debt: list[str] = []
+    if modules.get(proactive.MODULE, False):
+        pro_errors, pro_debt = proactive.check(ROOT)
+        errors += pro_errors
+        exec_debt += pro_debt
+    if modules.get(executive_config.MODULE, False):
+        exec_errors, more_debt = executive_config.check(ROOT)
+        errors += exec_errors
+        exec_debt += more_debt
+
+    # A document dropped at the root is never brain content, and `git add -A`
+    # would publish it. Raw material goes to 99-inbox/ or 09-references/.
+    stray_debt: list[str] = []
+    for f in sorted(ROOT.iterdir()):
+        if not (f.is_file() and f.suffix.lower() in STRAY_ROOT_SUFFIXES):
+            continue
+        # Ignored by git: it cannot be committed by accident, but a copy or an
+        # archive of the folder still carries it. Report it, do not fail.
+        ignored = subprocess.run(["git", "check-ignore", "-q", f.name], cwd=ROOT,
+                                 capture_output=True).returncode == 0
+        if ignored:
+            stray_debt.append(f.name)
+        else:
+            errors.append(f"{f.name}: a document at the repository root. Move "
+                          "it to 99-inbox/ or 09-references/, or out of the repo")
 
     # inbox debt
     inbox_debt = []
@@ -417,6 +471,16 @@ def main() -> int:
         print(f"\nWork-unit debt ({len(work_debt)}):")
         for w in work_debt:
             print(f"  {w}")
+    if exec_debt:
+        print(f"\nConfiguration debt ({len(exec_debt)}):")
+        for d in exec_debt:
+            print(f"  {d}")
+    if stray_debt:
+        print(f"\nDocuments at the repository root, ignored by git ({len(stray_debt)}):")
+        print("  They cannot be committed by accident, but a copy or an archive")
+        print("  of this folder would carry them. Move them out when you can.")
+        for name in stray_debt:
+            print(f"  {name}")
     if secret_debt:
         print(f"\nPossible secrets ({len(secret_debt)}) — review and remove:")
         for w in secret_debt:
