@@ -22,8 +22,9 @@ knowledge" section for the full rule set.
 | `portfolio.canvas` | Work units, delivery status, roadmap, vendors | `consulting`, `consulting-company`, `delivery-oversight`, `client-engagement` |
 | `management.canvas` | Team → person → client/project/meeting navigation | `team`, `engineering-management`, `consulting-company` |
 | `architecture-capabilities.canvas` | Systems, repos, integrations, and shipped capabilities | `development`, `engineering-management`, `consulting-company` |
+| `executive-command-center.canvas` | A manager's first screen: priorities, briefs, commitments, risks, decisions, indicators | `executive-management` |
 
-All six ship in every brain regardless of profile — the "most useful
+All seven ship in every brain regardless of profile — the "most useful
 for" column is a suggestion, not an enforced rule. If a card points at a
 module your profile left inactive, the linked file still exists (module
 folders are never deleted automatically); delete the card, or the whole
@@ -43,7 +44,7 @@ knowledge — that's a feature. Two conventions keep this simple:
   review.
 
 Example: `maps/management.canvas` (shared) next to
-`maps/management-marcos.local.canvas` (personal layout, same underlying
+`maps/management-alex.local.canvas` (personal layout, same underlying
 files).
 
 ## Creating a new view

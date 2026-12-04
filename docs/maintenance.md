@@ -27,6 +27,13 @@ which sections agents actually read (opt-in — see
 [`telemetry.md`](telemetry.md)) — never-read content gets merged or
 deleted.
 
+`make test` runs the template's own tests (standard library only): the
+profile matrix, the proactive and executive configuration contracts, the
+skill-pack contract, the export, the release check, and an end-to-end bootstrap
+of every profile that must pass `make validate`. Run it after changing a
+script, a profile, the catalog or a pack skill. Before publishing a release,
+run `make release-check`: see [`releasing.md`](releasing.md).
+
 ## Generated indexes
 
 `03-work/INDEX.md`, `06-decisions/INDEX.md`, and `05-requirements/INDEX.md`

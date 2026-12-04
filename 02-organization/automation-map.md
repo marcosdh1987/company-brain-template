@@ -7,7 +7,10 @@
 | Status | _PENDING_ |
 
 > This map limits an automated update to **one knowledge zone at a time**, and
-> it never authorizes a write to a corporate system. Every automation reads
+> it never authorizes a write to a corporate system. It says **where** an
+> automation may write. **When** one runs, with which permissions and on which
+> runtime, is declared in `proactive/automation-catalog.json` (if that module
+> is active). Every automation reads
 > [`AGENTS.md`](../AGENTS.md) and [`ai-policy.md`](ai-policy.md) before
 > processing anything that came from outside this repository.
 
@@ -99,6 +102,20 @@ Every automated update must:
 | Trigger examples | A new transcript, a forwarded document, a vendor response |
 | Required checks | Source register entry, `processed--` rename, `make validate` |
 | **Forbidden** | Editing a transcript; promoting evidence to `CONFIRMED` without validation; storing a restricted category |
+
+## Zone — Executive assistant outputs
+
+| Field | Value |
+|---|---|
+| Purpose | Produce a manager's briefs, preparations and reviews; keep commitments current |
+| Allowed targets | `10-management/briefs/`, `10-management/reports/`, `10-management/adoption-log.md`. With confirmation in the session: `07-delivery/action-items.md`, `10-management/priorities.md`, `10-management/indicators.md`, a series log under `01-meetings/minutes/` |
+| Read first | `AGENTS.md`, `ai-policy.md`, `docs/privacy-boundaries.md`, `.github/skill-packs/executive/README.md`, `10-management/executive.config.json`, `proactive/proactive.config.json` |
+| Corporate sources | Only the sources declared `connected` in `proactive/proactive.config.json`, read-only |
+| Operational owner | _PENDING_: the technical administrator |
+| Validation owner | The principal |
+| Trigger examples | A request in the session. Unattended only as an automation enabled under `proactive/automation-catalog.json` |
+| Required checks | The source table at the end of every output; `make validate` after a canonical change |
+| **Forbidden** | Sending, posting, scheduling or updating anything external; changing a register without confirmation; storing mail or chat content in a canonical file; any restricted personal data; reading an undeclared source |
 
 ---
 

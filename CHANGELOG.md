@@ -3,6 +3,138 @@
 Semver by tags (`vX.Y.Z`). `MINOR` = new sections/templates; `PATCH` = content
 fixes; `MAJOR` = folder restructures that break consumer adapters.
 
+## [2.4.0]
+
+Two additions and a hardening pass. A **proactive layer**, transversal to every
+profile, that lets a brain grow from a memory that is consulted into an
+assistant that informs and proposes. An **executive-management profile** that
+uses it for a manager outside engineering. And the checks that keep a release
+generic. All of it is additive: every earlier profile resolves to the same
+modules as before, and an instance that takes this release without opting in
+sees no new skill, no new file of its own and no new check, except the one
+noted under "Changed". Design notes:
+`docs/superpowers/specs/2026-12-03-executive-management-profile-design.md` and
+`docs/superpowers/specs/2026-12-03-proactive-runtime-design.md`.
+
+### Added: the proactive layer
+- `proactive/`, an optional module available to every profile and off by
+  default. It holds the one contract for what a brain may touch and when:
+  sources, runtimes, channels, a notification policy, external actions, and the
+  automations an instance enabled. Before this, that contract existed only
+  inside the executive profile, so no other profile could use it.
+- `proactive/automation-catalog.json`: twelve automations, each declaring its
+  skill or command, trigger, required and optional sources, permissions,
+  output, retention, deduplication, retries, failure behavior, budget and
+  approval. A skill says how to do a task; an automation says when it runs and
+  under which conditions. Nine reuse an existing skill, one runs the existing
+  gate, one is manual only by design, and `monthly_business_review` is declared
+  as planned instead of pretending.
+- `scripts/proactive.py`: the validator and a small CLI. Every automation is
+  disabled until the instance enables it, and enabling one requires an accepted
+  decision, a declared runtime other than `manual` with an owner, three useful
+  manual runs, a proactivity level that covers its trigger, and its required
+  sources connected. An approval must now cite a decision whose status is
+  ACCEPTED: a pending one no longer counts.
+- Four trigger modes as data (`on-demand`, `scheduled`, `event-driven`,
+  `conditional`) and seven kinds of runtime, none of which names a vendor or a
+  scheduler. Six proactivity levels, 0 to 5, each optional.
+- A manual run and a dry run: `make automation-plan ID=<id>` and
+  `make automation-run ID=<id>`. They resolve an automation, check its gates,
+  show which sources are connected, and hand the instruction to the assistant.
+  They execute no model and read no source. **Nothing runs unattended in this
+  release**; the runtime is planned for v2.5.
+- `proactive/state/` and `proactive/outbox/`, gitignored: operational state is
+  not knowledge, and a run record holds no content.
+- `docs/proactive/`: architecture and the signal contract, automations,
+  runtimes, notifications with the controls against notification fatigue and
+  the limits of what feedback may change, sources and the integration
+  hierarchy, governance.
+
+### Added: the executive-management profile
+- The profile: baseline plus `10-management` and `proactive` on, and
+  `05-requirements` off. `14-people` stays off: a manager's brain is exactly
+  where personnel data tends to accumulate.
+- `10-management/`: only the four registers no other module holds (priorities,
+  objectives `OBJ-XXX`, indicators `KPI-XXX`, processes), a command center that
+  is a view, an adoption log, and transient and durable output folders.
+- Skill packs: `.github/skill-packs/<pack>/`, projected only when the instance
+  lists the pack in `skill_packs`. Without this, ten management skills would
+  have landed in every engineering brain.
+- The `executive` pack: `daily_brief`, `prepare_meeting`, `follow_up_tracker`,
+  `company_knowledge`, `decision_brief` (the pilot set), and
+  `weekly_management_review`, `end_of_day_review`, `strategic_radar`,
+  `triage_inbox`, `digest_channels` (drafts). Vendor-neutral: a skill names a
+  kind of source, never a product. Each opens with its operating profile
+  (minimum requirements, optional sources, whether it needs a local runtime,
+  whether it runs from a chat interface, how it degrades, which automation it
+  backs) and documents purpose, use cases, inputs, sources, procedure, output,
+  permissions, failure behavior, restrictions, examples, tests and acceptance
+  criteria. `process_meeting`, `record_decision` and `update_domain_context`
+  are reused unchanged.
+- Two execution modes, `native` and `managed`. Native needs no server and no
+  runtime of the organization's own; the validator rejects a native
+  configuration that connects a source needing one.
+- `make export-executive` (`scripts/export_skill_pack.py`): the pilot set, the
+  full pack or one skill, as reproducible ZIPs with a manifest and checksums.
+  Chat interfaces follow the Agent Skills naming rule and reject frontmatter
+  beyond `name` and `description`; the export adapts a copy instead of renaming
+  the repository's skills. Exports are generic: the one client-specific
+  artifact, an assistant profile, is opt-in and written to its own folder.
+- `docs/executive/`: execution modes, adoption levels, configuration, interface
+  compatibility (what was read in vendor documentation on a stated date, and
+  what was actually tested, which is the format and nothing else), measurement,
+  and an implementation guide with three checklists and five templates.
+- `examples/executive-operations/`: a fully synthetic telecom and
+  field-operations company, with seven example outputs, a walkthrough for a
+  thirty-minute session with a non-technical manager, and the story of how its
+  sources were added one at a time.
+
+### Added: release hardening
+- `make release-check` (`scripts/release_check.py`): scans exactly what git
+  would publish for documents, absolute paths, private addresses, internal
+  hostnames, email addresses, credentials, tracked-but-ignored files, and the
+  terms in a private, gitignored `.release-denylist`. A finding reports where,
+  never which term.
+- `docs/releasing.md`: what belongs in the template and what does not, the
+  release checklist, and what to do if something private was already
+  published. History is never rewritten automatically.
+- `tests/` and `make test`: the template's first test suite, standard library
+  only. It covers the profile matrix, both configuration contracts, the
+  catalog, the skill pack, the export, the release check, and a bootstrap of
+  every profile into a clean directory with no sibling repository.
+
+### Changed
+- `make validate` now fails when a document, an archive or a log sits at the
+  repository root and git would publish it, and reports it as debt when git
+  ignores it. `.gitignore` ignores those file types at the root. This is the
+  one new check an existing instance meets without opting in.
+- `make init PROFILE=executive-management` creates both instance
+  configurations from their examples once, never overwrites them, and adds
+  `skill_packs` to the instance's own `brain.config.json`. The shipped
+  `brain.config.json` gains only two module flags (off) and the `OBJ` and `KPI`
+  namespaces.
+- `make validate` no longer counts IDs defined under `examples/` toward the
+  duplicate-ID check: an example is a synthetic instance with its own ID space.
+- `AGENTS.md` gains the seven rules that bind any agent when the proactive
+  layer is active, and routing rows for its tasks.
+- Illustrative source and bridge names in `docs/obsidian.md` and
+  `maps/brain-operating-model.canvas` were replaced with generic ones.
+- The leftover file under `_to_delete/` is no longer tracked, so
+  `make release-check` passes on this release.
+
+### Fixed
+- An automation override in `proactive/proactive.config.json` applies only the
+  instance keys (`enabled`, `trigger`, `runtime`, `channel`, `recipients`,
+  `timezone`, `decision`, `manual_trial_runs_done`). Before, any key was merged
+  over the catalog, so lowering `approval.manual_trial_runs`, emptying
+  `sources_required`, setting `automatable` or widening `permissions` skipped
+  the gates. `make validate` now rejects any other key;
+  `permissions.external_actions` stays gated at level 5.
+
+### Open, deliberately
+- No `LICENSE` file ships. Until its owner chooses one, redistribution rights
+  are undefined.
+
 ## [2.3.0]
 
 Mechanisms backported from a live instance after ~34 commits of real operation.

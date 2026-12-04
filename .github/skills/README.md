@@ -24,6 +24,12 @@ the harness**, listed in `harness.external_skills` in `brain.config.json`. Every
 sync overwrites those from `ml-python-base`. Do not author there, and do not add
 a name to that list unless the skill really comes from the harness.
 
+`.github/skill-packs/` is a third thing: optional packs of skills for one kind
+of user, projected only when `brain.config.json` lists the pack under
+`skill_packs`. Author a skill there when it belongs to a pack and should stay
+invisible to brains that did not ask for it. See
+[`../skill-packs/README.md`](../skill-packs/README.md).
+
 One portability note: the harness itself still takes only flat `.md` files in its
 own `.github/skills/`. If you ever want to contribute a folder skill upstream to
 `ml-python-base`, it has to land in that repo's `skills-external/` instead.

@@ -100,9 +100,9 @@ view with short text cards and arrows. Use it to explain the system; use
   recurring logs retain continuity. See [meetings](../01-meetings/README.md).
 - **CONFIRMED:** Canvas and role hubs route readers to canonical documents.
   See [view rules](../AGENTS.md#views-maps-are-not-knowledge).
-- **PENDING VALIDATION:** Notion, GitHub, Calendar / Artemis, Slack,
-  `query_notion_bot` and `ask_artemis` are illustrative examples from the
-  user's canvas proposal (2026-09-15), not registered connections. The
+- **PENDING VALIDATION:** the source and bridge names on the canvas (a wiki, a
+  tracker, a calendar, a chat workspace, a custom read-only bridge) are
+  illustrative placeholders, not registered connections. The
   [integration register](../04-architecture/integrations.md) remains pending.
 - **CONFIRMED:** Claude / Codex illustrate assisted maintenance, subject to
   the [AI policy](../02-organization/ai-policy.md). Management and Capabilities

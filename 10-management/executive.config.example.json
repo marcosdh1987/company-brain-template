@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "adoption_level": 1,
+  "execution_mode": "native",
+  "principal": {
+    "role": "_PENDING_",
+    "areas": [],
+    "language": "_PENDING_",
+    "workdays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "working_hours": {
+      "start": "08:00",
+      "end": "18:00"
+    }
+  },
+  "relevance": {
+    "always_surface": [],
+    "never_surface": [],
+    "restricted_patterns": [
+      "interview",
+      "performance review",
+      "medical",
+      "legal"
+    ],
+    "limits": {
+      "priorities": 3,
+      "agenda_items": 8,
+      "commitments": 10,
+      "risks": 5,
+      "decisions": 5
+    },
+    "horizons": {
+      "due_soon_days": 3,
+      "stale_days": 14,
+      "escalate_after_days": 5
+    }
+  },
+  "restrictions": [
+    "Never send, post, schedule or update anything in an external system.",
+    "Never read direct or private messages."
+  ],
+  "knowledge": {
+    "priorities": "10-management/priorities.md",
+    "objectives": "10-management/objectives.md",
+    "indicators": "10-management/indicators.md",
+    "processes": "10-management/processes.md",
+    "commitments": "07-delivery/action-items.md",
+    "risks": "07-delivery/current-status.md",
+    "decisions": "06-decisions/decision-log.md"
+  }
+}

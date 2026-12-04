@@ -27,6 +27,10 @@ The door for a reader. Click a heading to open that part of the brain.
 
 [People — named people and teams](14-people/README.md)
 
+[Management: priorities, objectives, indicators, the command center](10-management/command-center.md)
+
+[Proactive: authorized sources, automations and how to pause them](proactive/README.md)
+
 > `make init` removes the entries above for modules your profile turned off. If
 > you delete a module later, remove its link too: a dangling Markdown link is a
 > hard `make validate` error, unlike a Canvas node, which is only debt.

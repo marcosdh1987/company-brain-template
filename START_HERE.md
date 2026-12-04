@@ -30,6 +30,9 @@ given task. Load only the sections the active task needs.
 | Processing raw material | `99-inbox/README.md`, `07-delivery/validation-matrix.md` |
 | A role-specific question (engineering, sales, delivery, security) | `02-organization/hubs/` if present — a hub composes canonical docs, it does not replace them |
 | What capabilities the org has actually shipped | `12-capabilities/capability-register.md` (if active) |
+| A manager's day: brief, meeting preparation, follow-up, weekly review | `10-management/command-center.md` (if active), `.github/skill-packs/executive/README.md` |
+| Connecting a source, enabling or pausing an automation (if `proactive` active) | `docs/proactive/sources.md`, `docs/proactive/automations.md`, `proactive/README.md` |
+| Implementing the executive assistant | `docs/executive/README.md`, `docs/executive/implementation/README.md` |
 
 ## By role
 
@@ -37,6 +40,8 @@ given task. Load only the sections the active task needs.
   `02-organization/ownership.md`.
 - **Consultant/agent starting a session:** `AGENTS.md` → this file's task
   table → the specific canonical document.
+- **A manager using the assistant:** `10-management/command-center.md`. Nothing
+  else is required reading.
 - **Someone taking over an engagement:** `06-decisions/decision-log.md` →
   `07-delivery/current-status.md` → the relevant `03-work/<work-unit>/`.
 

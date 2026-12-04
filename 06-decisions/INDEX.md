@@ -6,3 +6,5 @@
 |---|---|---|
 | [DEC-001](decision-log.md#dec-001) | Adopt the company brain | ACCEPTED |
 | [DEC-002](decision-log.md#dec-002) | Rigor follows a work unit's type; tier sets its document set | ACCEPTED |
+| [DEC-003](decision-log.md#dec-003) | What a brain may touch and when is one transversal contract; every automation ships disabled | ACCEPTED |
+| [DEC-004](decision-log.md#dec-004) | The template carries mechanism, never an instance's content or a service's method | ACCEPTED |

@@ -1,0 +1,733 @@
+{
+  "schema": 1,
+  "_comment": "Template-owned. What automations exist and the contract each one runs under. An instance enables and overrides them in proactive.config.json; nothing here is enabled by itself.",
+  "automations": {
+    "daily_brief": {
+      "description": "One page each working morning: agenda, commitments, risks, pending decisions, ranked against current priorities.",
+      "skill": "daily_brief",
+      "skill_source": "pack:executive",
+      "command": null,
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {
+        "skill_pack": "executive",
+        "module": "10-management"
+      },
+      "min_level": 2,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "scheduled",
+        "schedule": {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ],
+          "time": "07:30"
+        }
+      },
+      "sources_required": [],
+      "sources_optional": [
+        "calendar",
+        "mail",
+        "chat"
+      ],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "10-management/briefs/daily/"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "10-management/briefs/daily/",
+        "class": "transient"
+      },
+      "retention_days": 14,
+      "dedup": {
+        "key": "automation+date",
+        "window_hours": 20
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    },
+    "email_digest": {
+      "description": "Sort recent mail into what needs the principal, what can wait and what is ignored, with drafts and no sends.",
+      "skill": "triage_inbox",
+      "skill_source": "pack:executive",
+      "command": null,
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {
+        "skill_pack": "executive",
+        "module": "10-management"
+      },
+      "min_level": 2,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "scheduled",
+        "schedule": {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ],
+          "time": "08:00"
+        }
+      },
+      "sources_required": [
+        "mail"
+      ],
+      "sources_optional": [],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "10-management/briefs/daily/"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "10-management/briefs/daily/",
+        "class": "transient"
+      },
+      "retention_days": 14,
+      "dedup": {
+        "key": "message-id",
+        "window_hours": 72
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    },
+    "communications_digest": {
+      "description": "Summarize the allowlisted channels by topic: what was decided, what is blocked, what waits for the principal.",
+      "skill": "digest_channels",
+      "skill_source": "pack:executive",
+      "command": null,
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {
+        "skill_pack": "executive",
+        "module": "10-management"
+      },
+      "min_level": 2,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "scheduled",
+        "schedule": {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ],
+          "time": "17:00"
+        }
+      },
+      "sources_required": [
+        "chat"
+      ],
+      "sources_optional": [],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "10-management/briefs/daily/"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "10-management/briefs/daily/",
+        "class": "transient"
+      },
+      "retention_days": 14,
+      "dedup": {
+        "key": "channel+thread",
+        "window_hours": 24
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    },
+    "prepare_meeting": {
+      "description": "Prepare a meeting ahead of time: what was left open, what each side owes, what to decide and ask.",
+      "skill": "prepare_meeting",
+      "skill_source": "pack:executive",
+      "command": null,
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {
+        "skill_pack": "executive",
+        "module": "10-management"
+      },
+      "min_level": 3,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "event-driven",
+        "event": {
+          "source_kind": "calendar",
+          "type": "meeting-starts-in",
+          "lead_minutes": 120
+        }
+      },
+      "sources_required": [
+        "calendar"
+      ],
+      "sources_optional": [
+        "mail",
+        "crm",
+        "documents"
+      ],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "10-management/briefs/meetings/"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "10-management/briefs/meetings/",
+        "class": "transient"
+      },
+      "retention_days": 14,
+      "dedup": {
+        "key": "event-id",
+        "window_hours": 24
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    },
+    "follow_up_reminder": {
+      "description": "Remind the principal of commitments that are overdue or due soon, and of answers they are still waiting for.",
+      "skill": "follow_up_tracker",
+      "skill_source": "pack:executive",
+      "command": null,
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {
+        "skill_pack": "executive",
+        "module": "10-management"
+      },
+      "min_level": 3,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "conditional",
+        "condition": {
+          "type": "commitment-due",
+          "within_days": 1,
+          "evaluate": {
+            "days": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri"
+            ],
+            "time": "09:00"
+          }
+        }
+      },
+      "sources_required": [],
+      "sources_optional": [
+        "mail",
+        "tasks"
+      ],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "10-management/briefs/daily/"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "10-management/briefs/daily/",
+        "class": "transient"
+      },
+      "retention_days": 14,
+      "dedup": {
+        "key": "commitment-id+state",
+        "window_hours": 72
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    },
+    "meeting_knowledge_ingestion": {
+      "description": "When a transcript or notes land in the inbox, propose minutes and the decisions, risks and actions to promote.",
+      "skill": "process_meeting",
+      "skill_source": "lifecycle",
+      "command": null,
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {},
+      "min_level": 4,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "event-driven",
+        "event": {
+          "source_kind": "internal",
+          "type": "file-added",
+          "path": "99-inbox/"
+        }
+      },
+      "sources_required": [],
+      "sources_optional": [
+        "meetings"
+      ],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "proactive/outbox/"
+        ],
+        "canonical_changes": "proposed only; applied after confirmation",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "proactive/outbox/",
+        "class": "transient"
+      },
+      "retention_days": 30,
+      "dedup": {
+        "key": "source-file-hash",
+        "window_hours": 0
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": true
+      }
+    },
+    "weekly_management_review": {
+      "description": "Close the week: what moved in commitments, risks, decisions and indicators, and three priorities for the next one.",
+      "skill": "weekly_management_review",
+      "skill_source": "pack:executive",
+      "command": null,
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {
+        "skill_pack": "executive",
+        "module": "10-management"
+      },
+      "min_level": 2,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "scheduled",
+        "schedule": {
+          "days": [
+            "fri"
+          ],
+          "time": "16:00"
+        }
+      },
+      "sources_required": [],
+      "sources_optional": [
+        "calendar"
+      ],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "10-management/reports/"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "10-management/reports/",
+        "class": "durable"
+      },
+      "retention_days": 0,
+      "dedup": {
+        "key": "automation+iso-week",
+        "window_hours": 120
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    },
+    "strategic_radar": {
+      "description": "A periodic scan of outside changes that touch a named priority, objective, vendor or work unit.",
+      "skill": "strategic_radar",
+      "skill_source": "pack:executive",
+      "command": null,
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {
+        "skill_pack": "executive",
+        "module": "10-management"
+      },
+      "min_level": 2,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "scheduled",
+        "schedule": {
+          "frequency": "monthly",
+          "day_of_month": 1,
+          "time": "09:00"
+        }
+      },
+      "sources_required": [
+        "web"
+      ],
+      "sources_optional": [
+        "mail"
+      ],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "10-management/reports/"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "10-management/reports/",
+        "class": "durable"
+      },
+      "retention_days": 0,
+      "dedup": {
+        "key": "source-url",
+        "window_hours": 720
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    },
+    "knowledge_consolidation": {
+      "description": "Gather candidate knowledge from recent outputs and logs and propose what to promote into canonical documents.",
+      "skill": "update_domain_context",
+      "skill_source": "lifecycle",
+      "command": null,
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {},
+      "min_level": 4,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "scheduled",
+        "schedule": {
+          "frequency": "monthly",
+          "day_of_month": 15,
+          "time": "10:00"
+        }
+      },
+      "sources_required": [],
+      "sources_optional": [],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "proactive/outbox/"
+        ],
+        "canonical_changes": "proposed only; applied after confirmation",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "proactive/outbox/",
+        "class": "transient"
+      },
+      "retention_days": 30,
+      "dedup": {
+        "key": "candidate-hash",
+        "window_hours": 720
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": true
+      }
+    },
+    "brain_health_check": {
+      "description": "Run the gate and report debt, stale registers, unverified sources and failing automations.",
+      "skill": null,
+      "skill_source": null,
+      "command": "make validate",
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {},
+      "min_level": 2,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "scheduled",
+        "schedule": {
+          "days": [
+            "mon"
+          ],
+          "time": "08:00"
+        }
+      },
+      "sources_required": [],
+      "sources_optional": [],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "proactive/outbox/"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "proactive/outbox/",
+        "class": "transient"
+      },
+      "retention_days": 30,
+      "dedup": {
+        "key": "automation+date",
+        "window_hours": 20
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    },
+    "end_of_day_review": {
+      "description": "Close the day: candidate commitments and log entries to capture, applied only on confirmation.",
+      "skill": "end_of_day_review",
+      "skill_source": "pack:executive",
+      "command": null,
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {
+        "skill_pack": "executive",
+        "module": "10-management"
+      },
+      "min_level": 3,
+      "automatable": false,
+      "default_trigger": {
+        "mode": "on-demand"
+      },
+      "sources_required": [],
+      "sources_optional": [
+        "calendar"
+      ],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "10-management/briefs/daily/"
+        ],
+        "canonical_changes": "proposed only; applied after confirmation",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "10-management/briefs/daily/",
+        "class": "transient"
+      },
+      "retention_days": 14,
+      "dedup": {
+        "key": "automation+date",
+        "window_hours": 20
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    },
+    "monthly_business_review": {
+      "description": "Close the month against objectives and indicators, for a committee or a board.",
+      "skill": null,
+      "skill_source": null,
+      "command": null,
+      "availability": "planned",
+      "profiles": [
+        "*"
+      ],
+      "requires": {
+        "skill_pack": "executive",
+        "module": "10-management"
+      },
+      "min_level": 2,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "scheduled",
+        "schedule": {
+          "frequency": "monthly",
+          "day_of_month": 1,
+          "time": "10:00"
+        }
+      },
+      "sources_required": [],
+      "sources_optional": [
+        "bi",
+        "erp",
+        "crm"
+      ],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "10-management/reports/"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "10-management/reports/",
+        "class": "durable"
+      },
+      "retention_days": 0,
+      "dedup": {
+        "key": "automation+month",
+        "window_hours": 600
+      },
+      "retry": {
+        "max_attempts": 2,
+        "backoff_minutes": 10
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 10,
+        "max_runs_per_day": 2
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    }
+  }
+}

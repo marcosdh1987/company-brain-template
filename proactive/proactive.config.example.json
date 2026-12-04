@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "proactivity_level": 1,
+  "timezone": "_PENDING_",
+  "sources": [
+    {
+      "id": "calendar",
+      "kind": "calendar",
+      "system": "_PENDING_",
+      "interface": "native-connector",
+      "access": "read",
+      "status": "planned",
+      "classification": "internal",
+      "owner": "_PENDING_",
+      "approval": "",
+      "verified": "",
+      "notes": ""
+    },
+    {
+      "id": "mail",
+      "kind": "mail",
+      "system": "_PENDING_",
+      "interface": "native-connector",
+      "access": "read",
+      "status": "planned",
+      "classification": "confidential",
+      "owner": "_PENDING_",
+      "approval": "",
+      "verified": "",
+      "notes": ""
+    },
+    {
+      "id": "documents",
+      "kind": "documents",
+      "system": "_PENDING_",
+      "interface": "native-connector",
+      "access": "read",
+      "status": "planned",
+      "classification": "internal",
+      "owner": "_PENDING_",
+      "approval": "",
+      "verified": "",
+      "notes": ""
+    }
+  ],
+  "runtimes": [
+    {
+      "id": "manual",
+      "kind": "manual",
+      "owner": "",
+      "approval": "",
+      "notes": "A person asks the assistant in a session."
+    }
+  ],
+  "channels": [
+    {
+      "id": "session",
+      "kind": "interactive"
+    },
+    {
+      "id": "brain",
+      "kind": "file"
+    }
+  ],
+  "notifications": {
+    "quiet_hours": {
+      "start": "20:00",
+      "end": "07:00"
+    },
+    "quiet_days": [
+      "sat",
+      "sun"
+    ],
+    "max_per_day": 6,
+    "group_window_minutes": 60,
+    "dedup_window_hours": 24,
+    "snooze_default_hours": 24,
+    "escalation": {
+      "enabled": false,
+      "after_days": 5,
+      "approval": ""
+    }
+  },
+  "external_actions": {
+    "mode": "draft-only",
+    "approval": ""
+  },
+  "policies": {
+    "ai": "02-organization/ai-policy.md",
+    "privacy": "docs/privacy-boundaries.md"
+  },
+  "automations": {}
+}

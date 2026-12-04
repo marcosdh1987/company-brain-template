@@ -27,3 +27,34 @@ _to_delete/
 
 # Telemetry opt-in is per person, never committed (ship the .example)
 .engobs.toml
+
+# Executive briefs are transient working material (mail, calendar and chat
+# summaries for one person on one day): never repository history.
+10-management/briefs/daily/*
+!10-management/briefs/daily/.gitkeep
+10-management/briefs/meetings/*
+!10-management/briefs/meetings/.gitkeep
+
+# Export bundles are generated per client; rebuild them, never commit them.
+dist/
+
+# A document dropped at the repository root is never template content. Raw
+# material belongs in 99-inbox/ or 09-references/, where it is registered as a
+# source. Ignoring these at the root keeps a stray file out of `git add -A`.
+/*.docx
+/*.doc
+/*.pdf
+/*.xlsx
+/*.xls
+/*.pptx
+/*.zip
+/*.log
+
+# Operational state and transient outputs of the proactive layer: never history.
+proactive/state/*
+!proactive/state/README.md
+proactive/outbox/*
+!proactive/outbox/.gitkeep
+
+# The owner's private list of terms that must never ship (see docs/releasing.md).
+.release-denylist
