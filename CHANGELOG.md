@@ -119,12 +119,21 @@ noted under "Changed". Design notes:
   layer is active, and routing rows for its tasks.
 - Illustrative source and bridge names in `docs/obsidian.md` and
   `maps/brain-operating-model.canvas` were replaced with generic ones.
+- The leftover file under `_to_delete/` is no longer tracked, so
+  `make release-check` passes on this release.
+
+### Fixed
+- An automation override in `proactive/proactive.config.json` applies only the
+  instance keys (`enabled`, `trigger`, `runtime`, `channel`, `recipients`,
+  `timezone`, `decision`, `manual_trial_runs_done`). Before, any key was merged
+  over the catalog, so lowering `approval.manual_trial_runs`, emptying
+  `sources_required`, setting `automatable` or widening `permissions` skipped
+  the gates. `make validate` now rejects any other key;
+  `permissions.external_actions` stays gated at level 5.
 
 ### Open, deliberately
 - No `LICENSE` file ships. Until its owner chooses one, redistribution rights
   are undefined.
-- `_to_delete/` is ignored but one file in it is still tracked. Removing it
-  from the index is left to the owner (`git rm --cached`).
 
 ## [2.3.0]
 
