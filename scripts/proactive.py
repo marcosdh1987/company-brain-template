@@ -78,6 +78,13 @@ TRIGGER_MODES = ("on-demand", "scheduled", "event-driven", "conditional")
 MODE_MIN_LEVEL = {"on-demand": 1, "scheduled": 2, "event-driven": 4,
                   "conditional": 4}
 AVAILABILITY = {"available", "planned"}
+# What an instance may set on an automation: when and where it runs, and the
+# evidence that it may. Everything else (sources, permissions, approval rules,
+# whether it can run unattended) belongs to the catalog. The one exception,
+# `permissions.external_actions`, is gated separately at level 5.
+INSTANCE_KEYS = frozenset({"enabled", "trigger", "runtime", "channel",
+                           "recipients", "timezone", "decision",
+                           "manual_trial_runs_done"})
 DAYS = {"mon", "tue", "wed", "thu", "fri", "sat", "sun"}
 LEVELS = {
     0: "Passive brain",
@@ -184,14 +191,42 @@ def effective(catalog: dict, cfg: dict) -> dict[str, dict]:
                 "runtime": "manual", "channel": cfg.get("default_channel", "session"),
                 "recipients": [], "timezone": cfg.get("timezone", ""),
                 "decision": "", "manual_trial_runs_done": 0}
-        for key, value in over.items():
-            if isinstance(value, dict) and isinstance(item.get(key), dict) \
-                    and key != "trigger":
-                item[key] = {**item[key], **value}
-            else:
-                item[key] = value
+        # Only instance-owned keys apply. Anything else is catalog-owned and is
+        # ignored here; `override_errors` reports it so it never passes silently.
+        for key in INSTANCE_KEYS & over.keys():
+            item[key] = over[key]
+        perms = over.get("permissions")
+        if isinstance(perms, dict) and "external_actions" in perms:
+            item["permissions"] = {**item.get("permissions", {}),
+                                   "external_actions": perms["external_actions"]}
         merged[ident] = item
     return merged
+
+
+def override_errors(catalog: dict, cfg: dict) -> list[str]:
+    """Catalog-owned keys an instance tried to override.
+
+    Lowering `approval.manual_trial_runs`, emptying `sources_required`, setting
+    `automatable` or widening `permissions` would otherwise skip the very gates
+    this module exists to enforce.
+    """
+    errors = []
+    for ident, over in (cfg.get("automations") or {}).items():
+        if ident not in catalog or not isinstance(over, dict):
+            continue
+        where = f"automation `{ident}`"
+        for key in sorted(over.keys() - INSTANCE_KEYS - {"permissions"}):
+            errors.append(f"{where}: `{key}` is set by the catalog and cannot be "
+                          f"overridden (instance keys: {', '.join(sorted(INSTANCE_KEYS))})")
+        perms = over.get("permissions")
+        if perms is not None:
+            extra = sorted(perms.keys() - {"external_actions"}) \
+                if isinstance(perms, dict) else ["(not an object)"]
+            for key in extra:
+                errors.append(f"{where}: `permissions.{key}` is set by the catalog "
+                              "and cannot be overridden; only "
+                              "`permissions.external_actions` can, under level 5")
+    return errors
 
 
 # --- validation --------------------------------------------------------------
@@ -343,6 +378,7 @@ def validate(cfg: dict, root: pathlib.Path = ROOT,
         if ident not in catalog:
             errors.append(f"automation `{ident}`: not in the catalog "
                           f"({CATALOG_REL})")
+    errors += override_errors(catalog, cfg)
     for ident, a in effective(catalog, cfg).items():
         if not a.get("enabled"):
             continue

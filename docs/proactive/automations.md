@@ -115,9 +115,13 @@ Then, in the instance's configuration:
 }
 ```
 
-An override may change when and where an automation runs. It may not quietly
-widen what the automation is allowed to do: raising `permissions` beyond the
-catalog requires level 5 and the approved external-actions mode.
+An override may change when and where an automation runs, and nothing else.
+Only `enabled`, `trigger`, `runtime`, `channel`, `recipients`, `timezone`,
+`decision` and `manual_trial_runs_done` are instance keys; any other key
+(`sources_required`, `approval`, `automatable`, `permissions.writes`, ...) is
+the catalog's, and `make validate` rejects it. The one exception is
+`permissions.external_actions`, which requires level 5 and the approved
+external-actions mode.
 
 ## Pausing and disabling
 

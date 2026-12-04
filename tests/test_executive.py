@@ -252,6 +252,34 @@ class ProactiveContract(unittest.TestCase):
         cfg["automations"]["do_everything"] = {"enabled": True}
         self.assertTrue(any("not in the catalog" in e for e in self.errors(cfg)))
 
+    def test_an_override_cannot_skip_a_gate_the_catalog_sets(self):
+        cases = (
+            ("daily_brief", {"approval": {"manual_trial_runs": 0},
+                             "manual_trial_runs_done": 0},
+             ("`approval` is set by the catalog", "useful manual runs")),
+            ("email_digest", {"sources_required": []},
+             ("`sources_required` is set by the catalog",)),
+            ("end_of_day_review", {"automatable": True,
+                                   "trigger": {"mode": "scheduled",
+                                               "schedule": {"time": "18:00"}}},
+             ("`automatable` is set by the catalog", "cannot run unattended")),
+            ("daily_brief", {"permissions": {"canonical_changes": "any"}},
+             ("`permissions.canonical_changes`",)),
+        )
+        for ident, over, expected in cases:
+            with self.subTest(automation=ident, override=sorted(over)):
+                cfg = self.enable(example_pro(), ident, **over)
+                cfg["proactivity_level"] = 3
+                errs = self.errors(cfg)
+                for text in expected:
+                    self.assertTrue(any(text in e for e in errs), (text, errs))
+        # And the ignored value never reaches the merged contract.
+        merged = proactive.effective(proactive.load_catalog(), self.enable(
+            example_pro(), "email_digest", sources_required=[],
+            permissions={"writes": ["/"]}))
+        self.assertEqual(merged["email_digest"]["sources_required"], ["mail"])
+        self.assertNotIn("/", merged["email_digest"]["permissions"]["writes"])
+
     def test_acting_externally_needs_level_five_and_the_approved_mode(self):
         cfg = self.enable(example_pro(), permissions={"external_actions": "approved-per-action"})
         errs = self.errors(cfg)
