@@ -53,11 +53,32 @@
 | **Source** | `docs/releasing.md`; the pre-release audit of 2026-12-03, kept outside this repository because it names its findings; approved by the template's owner on 2026-12-03 |
 | **Pending** | No `LICENSE` file ships, and three externally synced skills travel without a third-party notice. Whether `docs/superpowers/` is distributed with every fork. |
 
+## DEC-005 — A decision records what it was expected to change and, at review, what happened
+
+| Field | Value |
+|---|---|
+| **Date** | 2026-12-12 |
+| **Status** | PENDING |
+| **Context** | The log records what was decided and why, but not what each decision was expected to change, nor whether it did. A decision that did not hold leaves no trace, so a later decision on the same problem can repeat it without knowing. Yu et al. organize a self-improvement memory by root-cause problem: each attempt records what was changed, what it was expected to fix (written before checking), what was observed and the context it held in, and failed attempts are never deleted. Reading that full memory before the next attempt beat no memory in all ten transfer settings they tested; keeping only the problem names gave mixed results. A harness lab that adopted the same shape learned four things: a prediction must be stated against the current value or it predicts nothing; the comparison point must be recorded, not only the attempt; reading the memory does not by itself stop a failed idea from being repeated, so an explicit rule and a human review are needed; and one occurrence is not yet a problem. |
+| **Decision** | Every new decision names the Problem it is one attempt at, reusing the name earlier decisions on it used, and states what it is Expected to change against today's value; `record_decision` reads the earlier attempts on that Problem first and does not record again a choice that did not hold without stating what differs; `quarterly_context_review` fills Observed with a date and a source, and a decision that did not hold gets a follow-up, never a deletion. |
+| **Impact** | Three rows in the entry template, new rules in `record_decision`, an outcome pass in `quarterly_context_review`, an optional problem → attempt shape in `memory/learnings.md`, one rule in `AGENTS.md`. Cost: a decision takes longer to write, because a checkable Expected needs today's value, and the quarterly review gains a pass. Observed joins Status as a field edited after the entry is written, which loosens immutability by one field. Older decisions stay valid without the new rows, and no validator changed. |
+| **Problem** | Decision outcomes go unchecked |
+| **Expected** | By the first `quarterly_context_review` after this merges, and no later than 2027-03-31, every decision recorded after DEC-005 carries Problem and Expected, and that review has filled Observed on at least one decision with a source. Today 0 of 4 decisions in this log carry either. Checked by the template's owner, reading this log at that review. |
+| **Observed** | _PENDING_ |
+| **Source** | Yu et al., "Self-Improvement Memory Enables Continual Recursive Self-Improvement", arXiv:2611.18856 (2026); this pull request |
+| **Pending** | Adopted as a practice, not measured: nothing here shows that it changes how decisions are made. Whether `make validate` should report decisions whose Expected date has passed with Observed still `_PENDING_`. |
+
 ---
 
 ---
 
 ## Entry template (copy below the last entry)
+
+> A decision is one attempt at a named **Problem**. Before writing one, read
+> the earlier decisions on the same Problem and what was **Observed** for them.
+> Write **Expected** before checking anything. After an entry is written, only
+> **Status** and **Observed** change. Entries older than these rows stay valid
+> without them.
 
 ## DEC-00N — <title>
 
@@ -68,5 +89,8 @@
 | **Context** | _why this came up_ |
 | **Decision** | _what was decided, one affirmative sentence_ |
 | **Impact** | _what changes because of it, including at least one cost_ |
+| **Problem** | _the recurring problem or goal this decision is one attempt at; reuse the exact name earlier decisions on the same problem used_ |
+| **Expected** | _what should change if it works, checkable later: who or what, by when, against today's value (e.g. "X drops from 9 to under 4 by YYYY-MM-DD")_ |
+| **Observed** | _PENDING_ — _filled at review: date, held / did not hold / unclear, and the source checked_ |
 | **Source** | _meeting/minute/contract/register link — mandatory_ |
 | **Pending** | _what still needs confirmation, if anything_ |

@@ -8,3 +8,4 @@
 | [DEC-002](decision-log.md#dec-002) | Rigor follows a work unit's type; tier sets its document set | ACCEPTED |
 | [DEC-003](decision-log.md#dec-003) | What a brain may touch and when is one transversal contract; every automation ships disabled | ACCEPTED |
 | [DEC-004](decision-log.md#dec-004) | The template carries mechanism, never an instance's content or a service's method | ACCEPTED |
+| [DEC-005](decision-log.md#dec-005) | A decision records what it was expected to change and, at review, what happened | PENDING |
