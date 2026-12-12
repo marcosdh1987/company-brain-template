@@ -3,6 +3,44 @@
 Semver by tags (`vX.Y.Z`). `MINOR` = new sections/templates; `PATCH` = content
 fixes; `MAJOR` = folder restructures that break consumer adapters.
 
+## [Unreleased]
+
+Decisions record what they were expected to change and, at review, what
+happened, so a choice that did not hold is not repeated unknowingly. The
+shape follows Yu et al., "Self-Improvement Memory Enables Continual Recursive
+Self-Improvement" (arXiv:2611.18856): a memory organized by problem, where
+each attempt states its expected effect before checking and failed attempts
+are kept. Additive: existing decisions stay valid without the new rows, and no
+validator changed. Recorded as DEC-005, `PENDING`.
+
+### Added
+- Three rows in the decision log's entry template, after Impact:
+  **Problem** (the recurring problem or goal the decision is one attempt at,
+  named as earlier decisions on it named it), **Expected** (what should
+  change, checkable later against today's value) and **Observed** (filled at
+  review with a date and a source; `_PENDING_` until then).
+- `quarterly_context_review` gains an outcome pass: it fills Observed for
+  each accepted decision that can be checked by now, gives a decision that
+  did not hold a follow-up instead of deleting it, and reports held / did not
+  hold / unclear / pending in the health report. `PENDING` decisions whose
+  Expected date has passed are listed apart, so a decision left pending is
+  still checked, and decisions whose Expected is still pending are counted.
+- `memory/learnings.md` documents an optional problem → attempt shape
+  (Problem, Expected, Observed, Context) for engagement-level lessons, where
+  an attempt that did not hold is marked refuted, never deleted.
+
+### Changed
+- `record_decision` reads the earlier decisions on the same Problem before
+  writing, does not record again a choice that did not hold without stating
+  what differs, and fills Problem and Expected. On an existing entry only
+  Status and Observed change, plus an Expected left pending, completed once
+  with its date while Observed is still pending; a superseded entry gets its
+  Observed filled when the outcome is known.
+- The immutability rule names those exceptions wherever it is stated: the
+  decision log's header, `AGENTS.md` (which also says to read earlier
+  attempts on the same Problem first), `LOCAL_AGENT.md` rule 7,
+  `.github/brain-governance.md` and `README.md`.
+
 ## [2.4.0]
 
 Two additions and a hardening pass. A **proactive layer**, transversal to every

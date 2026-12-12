@@ -13,7 +13,9 @@
 
 - Content: normal PR, approved by the module owner
   (`02-organization/ownership.md`). The PR checklist enforces sourcing.
-- Decisions: immutable — supersede with a new DEC, never edit.
+- Decisions: immutable — supersede with a new DEC, never edit. Exceptions:
+  Status, Observed (filled at review), and an Expected left pending,
+  completed once with its date while Observed is still pending.
 - Module structure: public interface (consumer adapters reference it) —
   changing it is `MAJOR` and requires a DEC.
 - Operating rules live ONLY in `AGENTS.md`; tool adapters point at it.

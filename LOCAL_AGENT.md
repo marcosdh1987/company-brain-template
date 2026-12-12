@@ -24,7 +24,10 @@
    placeholder with an owner, or mark the claim `PENDING VALIDATION` / `INFERRED`
    with the reasoning. Never present a guess as `CONFIRMED`.
 7. **Do not touch `06-decisions/` by hand.** New decisions go through the
-   `record_decision` skill; existing `DEC-XXX` entries are immutable.
+   `record_decision` skill; existing `DEC-XXX` entries are immutable. The
+   only edits to one go through `record_decision` or
+   `quarterly_context_review`: its Status, its Observed, and an Expected left
+   pending, completed once with its date while Observed is still pending.
 8. **Use the edit tool, not a code block.** Apply changes with the edit tool; do
    not paste full documents into chat.
 9. **One increment per chat — then start a NEW chat.** End each validated

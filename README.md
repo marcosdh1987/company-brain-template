@@ -239,5 +239,7 @@ self-hosted model, `LOCAL_AGENT.md` keeps it from losing the task.
 2. **Stale context is worse than missing context** — the quarterly review
    (skill `quarterly_context_review`) exists to fight drift.
 3. **Everything has a human owner** (`02-organization/ownership.md`).
-4. **Decisions are immutable** — supersede, never edit.
+4. **Decisions are immutable** — supersede, never edit. Only Status,
+   Observed (filled at review) and a pending Expected (completed once,
+   dated) change on an existing entry.
 5. **Nothing sensitive** — agents read this; reference secrets, never store them.
