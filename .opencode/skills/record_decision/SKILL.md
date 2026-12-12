@@ -16,8 +16,8 @@ to the earlier attempts at the same problem.
 - The decision (or proposal), who made it, when, its source, and the
   alternatives considered. Ask for what is missing; never invent.
 - What it should change if it works, and the value of that today. Ask for
-  it; if nobody can say, Expected stays `_PENDING_` with an owner — never a
-  guess.
+  it; if nobody can say, Expected stays `_PENDING_` with an owner (never a
+  guess) and is completed later under rule 7.
 
 ## Execution Rules
 
@@ -40,12 +40,16 @@ to the earlier attempts at the same problem.
    under 4 by 2027-03-31", not "improve X"). **Observed** stays `_PENDING_`.
 6. The **Source** field is mandatory — the validator reports unsourced
    decisions. Impact includes at least one cost.
-7. On an existing entry only **Status** and **Observed** may change. If the
-   new decision supersedes one: mark the old entry's Status
+7. On an existing entry only **Status** and **Observed** may change, with
+   one exception: an Expected left `_PENDING_` may be completed once, ending
+   in `(completed YYYY-MM-DD)`, while Observed is still `_PENDING_`. After
+   Observed is filled, an Expected written then would be fitted to the
+   result, so it stays pending and the review counts it.
+8. If the new decision supersedes one: mark the old entry's Status
    `SUPERSEDED by DEC-XXX` and, if its outcome is known, fill its Observed
    (date, held / did not hold / unclear, source) — never edit its other
    content.
-8. `make validate`.
+9. `make validate`.
 
 ## Output Format
 

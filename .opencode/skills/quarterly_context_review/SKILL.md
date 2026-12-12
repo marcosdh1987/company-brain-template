@@ -25,9 +25,14 @@ Keep the brain trustworthy: stale context is worse than missing context.
    `unclear`, and the source read, comparing today's value with the one
    Expected named. A decision that did not hold gets a follow-up — a new
    DEC on the same Problem, or the old one marked `SUPERSEDED by DEC-XXX` —
-   never a deletion or a rewrite. Flag to the owners any recent decision
-   that repeats a choice which did not hold without stating what differs.
-   Decisions recorded without an Expected row are not back-filled by guess.
+   never a deletion or a rewrite. List apart each `PENDING` decision whose
+   Expected date has passed, with today's value next to the one Expected
+   named: report it, but leave its Status and Observed to its owner. Count
+   the decisions whose Expected is still `_PENDING_` and ask their owners to
+   complete it (once, dated, while Observed is pending). Flag to the owners
+   any recent decision that repeats a choice which did not hold without
+   stating what differs. Decisions recorded without an Expected row are not
+   back-filled by guess.
 3. **Debt pass.** Run `make validate`; compare `_PENDING_` counts, unsourced
    decisions, and unprocessed inbox against the previous report.
 4. **Ownership pass.** Every owner in `02-organization/ownership.md` still
@@ -42,5 +47,6 @@ Keep the brain trustworthy: stale context is worse than missing context.
 
 - Health report: status/debt counts vs last review; decision outcomes
   (held / did not hold / unclear / pending, and the follow-up for each that
-  did not hold); contradictions found; orphaned modules; top 3 fixes with
-  owner and date.
+  did not hold); `PENDING` decisions past their Expected date, listed
+  separately; decisions whose Expected is still pending; contradictions
+  found; orphaned modules; top 3 fixes with owner and date.

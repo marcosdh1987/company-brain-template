@@ -131,8 +131,9 @@ beats plausible invention.
   explicitly — never silently overwrite**. Record it in the source register.
 - Decisions are immutable: supersede with a new `DEC-XXX`, never edit.
   Each decision names the **Problem** it attempts and what it is **Expected**
-  to change; a review later fills **Observed**, the only field besides
-  Status that changes. Read the earlier attempts on the same Problem first
+  to change; a review later fills **Observed**. After writing, only Status,
+  Observed and an Expected left pending (completed once, dated) change. Read
+  the earlier attempts on the same Problem first
   ([`record_decision`](.github/skills/record_decision.md)).
 - Preserve traceability: every decision, requirement, and confirmed fact cites
   its source (meeting, contract, email, repo, register ID).

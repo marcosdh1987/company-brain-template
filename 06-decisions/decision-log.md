@@ -1,9 +1,12 @@
 # Decision log
 
 > Decisions are **immutable**: to change one, add a new DEC that supersedes
-> it. `ACCEPTED` only when evidence records agreement; contractual decisions
-> stay `PENDING` until execution is confirmed. Single-repo technical
-> decisions belong in that repo's `docs/adr/`, not here.
+> it. Three edits are the exception: an entry's Status, its Observed (filled
+> at review), and an Expected left pending, completed once with its date
+> while Observed is still pending. `ACCEPTED` only when evidence records
+> agreement; contractual decisions stay `PENDING` until execution is
+> confirmed. Single-repo technical decisions belong in that repo's
+> `docs/adr/`, not here.
 
 ## DEC-001 — Adopt the company brain
 
@@ -60,8 +63,8 @@
 | **Date** | 2026-12-12 |
 | **Status** | PENDING |
 | **Context** | The log records what was decided and why, but not what each decision was expected to change, nor whether it did. A decision that did not hold leaves no trace, so a later decision on the same problem can repeat it without knowing. Yu et al. organize a self-improvement memory by root-cause problem: each attempt records what was changed, what it was expected to fix (written before checking), what was observed and the context it held in, and failed attempts are never deleted. Reading that full memory before the next attempt beat no memory in all ten transfer settings they tested; keeping only the problem names gave mixed results. A harness lab that adopted the same shape learned four things: a prediction must be stated against the current value or it predicts nothing; the comparison point must be recorded, not only the attempt; reading the memory does not by itself stop a failed idea from being repeated, so an explicit rule and a human review are needed; and one occurrence is not yet a problem. |
-| **Decision** | Every new decision names the Problem it is one attempt at, reusing the name earlier decisions on it used, and states what it is Expected to change against today's value; `record_decision` reads the earlier attempts on that Problem first and does not record again a choice that did not hold without stating what differs; `quarterly_context_review` fills Observed with a date and a source, and a decision that did not hold gets a follow-up, never a deletion. |
-| **Impact** | Three rows in the entry template, new rules in `record_decision`, an outcome pass in `quarterly_context_review`, an optional problem → attempt shape in `memory/learnings.md`, one rule in `AGENTS.md`. Cost: a decision takes longer to write, because a checkable Expected needs today's value, and the quarterly review gains a pass. Observed joins Status as a field edited after the entry is written, which loosens immutability by one field. Older decisions stay valid without the new rows, and no validator changed. |
+| **Decision** | Every new decision names the Problem it is one attempt at, reusing the name earlier decisions on it used, and states what it is Expected to change against today's value; `record_decision` reads the earlier attempts on that Problem first and does not record again a choice that did not hold without stating what differs; `quarterly_context_review` fills Observed with a date and a source, lists apart the `PENDING` decisions whose Expected date has passed, and gives a decision that did not hold a follow-up, never a deletion. |
+| **Impact** | Three rows in the entry template, new rules in `record_decision`, an outcome pass in `quarterly_context_review`, an optional problem → attempt shape in `memory/learnings.md`, and the immutability rule restated with its exceptions in this log's header, `AGENTS.md`, `LOCAL_AGENT.md`, `.github/brain-governance.md` and `README.md`. Cost: a decision takes longer to write, because a checkable Expected needs today's value, and the quarterly review gains a pass. Immutability loosens by two edits: Observed joins Status as a field edited after the entry is written, and an Expected left pending may be completed once, dated, while Observed is still pending. Older decisions stay valid without the new rows, and no validator changed. |
 | **Problem** | Decision outcomes go unchecked |
 | **Expected** | By the first `quarterly_context_review` after this merges, and no later than 2027-03-31, every decision recorded after DEC-005 carries Problem and Expected, and that review has filled Observed on at least one decision with a source. Today 0 of 4 decisions in this log carry either. Checked by the template's owner, reading this log at that review. |
 | **Observed** | _PENDING_ |
@@ -77,7 +80,9 @@
 > A decision is one attempt at a named **Problem**. Before writing one, read
 > the earlier decisions on the same Problem and what was **Observed** for them.
 > Write **Expected** before checking anything. After an entry is written, only
-> **Status** and **Observed** change. Entries older than these rows stay valid
+> **Status** and **Observed** change, plus one exception: an Expected left
+> `_PENDING_` may be completed once, marked `(completed YYYY-MM-DD)`, while
+> Observed is still `_PENDING_`. Entries older than these rows stay valid
 > without them.
 
 ## DEC-00N — <title>
