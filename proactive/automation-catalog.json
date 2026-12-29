@@ -728,6 +728,171 @@
         "manual_trial_runs": 3,
         "per_run": false
       }
+    },
+    "project_review": {
+      "description": "Count open review markers in the pinned work unit.",
+      "skill": null,
+      "skill_source": null,
+      "command": "make brain-job JOB=project_review",
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {},
+      "min_level": 2,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "scheduled",
+        "schedule": {
+          "days": [
+            "mon"
+          ],
+          "time": "08:00"
+        }
+      },
+      "sources_required": [],
+      "sources_optional": [],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "runtime state volume"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "runtime state volume",
+        "class": "transient"
+      },
+      "retention_days": 30,
+      "dedup": {
+        "key": "automation+local-date",
+        "window_hours": 24
+      },
+      "retry": {
+        "max_attempts": 1,
+        "backoff_minutes": 0
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 1,
+        "max_runs_per_day": 1
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    },
+    "source_review": {
+      "description": "Count connected sources due for access review.",
+      "skill": null,
+      "skill_source": null,
+      "command": "make brain-job JOB=source_review",
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {},
+      "min_level": 2,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "scheduled",
+        "schedule": {
+          "days": [
+            "mon"
+          ],
+          "time": "08:00"
+        }
+      },
+      "sources_required": [],
+      "sources_optional": [],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "runtime state volume"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "runtime state volume",
+        "class": "transient"
+      },
+      "retention_days": 30,
+      "dedup": {
+        "key": "automation+local-date",
+        "window_hours": 24
+      },
+      "retry": {
+        "max_attempts": 1,
+        "backoff_minutes": 0
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 1,
+        "max_runs_per_day": 1
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
+    },
+    "signal_digest": {
+      "description": "Count unconfirmed observations in the last 24 hours for one source.",
+      "skill": null,
+      "skill_source": null,
+      "command": "make brain-job JOB=signal_digest",
+      "availability": "available",
+      "profiles": [
+        "*"
+      ],
+      "requires": {},
+      "min_level": 2,
+      "automatable": true,
+      "default_trigger": {
+        "mode": "scheduled",
+        "schedule": {
+          "days": [
+            "mon"
+          ],
+          "time": "08:00"
+        }
+      },
+      "sources_required": [],
+      "sources_optional": [],
+      "permissions": {
+        "reads": "declared connected sources and the brain",
+        "writes": [
+          "runtime state volume"
+        ],
+        "canonical_changes": "none",
+        "external_actions": "none"
+      },
+      "output": {
+        "path": "runtime state volume",
+        "class": "transient"
+      },
+      "retention_days": 30,
+      "dedup": {
+        "key": "automation+local-date",
+        "window_hours": 24
+      },
+      "retry": {
+        "max_attempts": 1,
+        "backoff_minutes": 0
+      },
+      "on_failure": "degrade-and-report",
+      "budget": {
+        "max_runtime_minutes": 1,
+        "max_runs_per_day": 1
+      },
+      "approval": {
+        "to_enable": "decision",
+        "manual_trial_runs": 3,
+        "per_run": false
+      }
     }
   }
 }

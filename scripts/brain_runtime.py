@@ -70,7 +70,7 @@ def connect(*, reader=False):
     key = "BRAIN_READER_DSN" if reader else "BRAIN_WRITER_DSN"
     if not os.getenv(key):
         raise ValueError(f"Set {key}")
-    conn = psycopg.connect(os.environ[key], connect_timeout=5)
+    conn = psycopg.connect(os.environ[key], connect_timeout=5, options="-c statement_timeout=10000")
     conn.read_only = reader
     return conn
 
@@ -114,11 +114,11 @@ def recent(db, unit, source):
     return {"signals": signals}
 
 
-def server(root, unit, revision, source=None):
+def server(root, unit, revision, source=None, *, http=False):
     from mcp.server.fastmcp import FastMCP
 
     page = snapshot(root, unit, revision)
-    app = FastMCP("Company Brain", log_level="WARNING")
+    app = FastMCP("Company Brain", log_level="WARNING", stateless_http=http, json_response=http)
 
     @app.tool()
     def get_project_context() -> dict:

@@ -103,3 +103,13 @@ brain-db-up:  ## Start a dedicated local PostgreSQL instance
 
 brain-db-stop:  ## Stop local PostgreSQL and keep its volume
 	docker compose -f runtime/compose.yaml stop
+
+.PHONY: brain-up brain-stop brain-job
+brain-up:  ## Build and start the local panel, scheduler and HTTP MCP
+	docker compose -f runtime/web.compose.yaml up --build -d --wait
+
+brain-stop:  ## Stop the web runtime, preserving schedules
+	docker compose -f runtime/web.compose.yaml stop
+
+brain-job:  ## Run one local report manually, e.g. JOB=project_review
+	@$(BRAIN_PYTHON) scripts/brain_workers.py "$(JOB)"
