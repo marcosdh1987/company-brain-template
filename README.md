@@ -142,11 +142,11 @@ to every profile and off by default, is the contract that lets it take the
 initiative to **inform and to propose**: observe authorized sources, notice what
 changed, prepare information before it is asked for.
 
-- **A skill says how; an automation says when.** A catalog of twelve
+- **A skill says how; an automation says when.** A catalog of fifteen
   automations (daily brief, digests, meeting preparation, reminders, weekly and
   monthly reviews, knowledge consolidation, a health check) declares for each
   its trigger, sources, runtime, permissions, delivery, retries, retention and
-  approval. Nine reuse an existing skill.
+  approval. Three built-in reports can run in the local panel.
 - **Everything ships disabled.** An automation runs unattended only with an
   accepted decision, a declared runtime and three useful manual runs, and
   `make validate` enforces it.
@@ -156,11 +156,16 @@ changed, prepare information before it is asked for.
 - **Six proactivity levels**, from a passive brain to bounded, governed
   autonomy, each optional.
 - In this release: contracts, validation, a manual run and a dry run
-  (`make automation-plan ID=daily_brief`). Nothing runs unattended yet.
+  (`make automation-plan ID=daily_brief`). Scheduling is opt-in.
 
 Start at [`docs/proactive/README.md`](docs/proactive/README.md).
 
 ## Optional local runtime
+
+Run `make brain-up` after [configuring the Docker panel](docs/brain-panel.md)
+to serve MCP over HTTP, schedule three built-in reports and inspect recent
+runs in a single container. Bindings default to localhost. No schedule starts
+without prior authorization and explicit activation in the panel.
 
 Start with files and Git. When a project needs conversational access, serve
 one reviewed work-unit page over MCP stdio. Add PostgreSQL independently

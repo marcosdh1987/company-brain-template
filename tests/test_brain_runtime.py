@@ -129,3 +129,16 @@ class RuntimeTests(unittest.TestCase):
                 signal, = runtime.recent(db, "demo", "demo")["signals"]
                 self.assertEqual(signal["status"], "PENDING VALIDATION")
                 self.assertEqual(signal["subject_ref"], "evt:100")
+
+                # Run the actual time-window query with the same rollback-only connection.
+                from contextlib import nullcontext
+                from datetime import datetime, timezone, timedelta
+                from brain_workers import Workers
+
+                worker = Workers(self.root, "demo", self.sha, "demo", self.root / "state")
+                with patch.dict(os.environ, BRAIN_READER_DSN="test"), patch.object(
+                    runtime, "connect", return_value=nullcontext(db)
+                ):
+                    now = datetime.now(timezone.utc)
+                    self.assertIn("Señales en 24 h: 1", worker.perform("signal_digest", now))
+                    self.assertIn("Señales en 24 h: 0", worker.perform("signal_digest", now + timedelta(days=2)))

@@ -56,7 +56,7 @@ class WorkerTests(unittest.TestCase):
         worker.tick(MONDAY)
         run, = worker.status()["runs"]
         self.assertTrue(run["ok"] and run["automatic"])
-        self.assertIn("1 menciones", run["message"])
+        self.assertIn("Pendientes: 1", run["message"])
         worker.configure("project_review", {"enabled": False})
         worker.tick(MONDAY.replace(year=2027, month=1, day=4))
         self.assertEqual(worker.status()["runs"], [run])
@@ -89,7 +89,7 @@ class WorkerTests(unittest.TestCase):
             db = connect.return_value.__enter__.return_value
             db.execute.return_value.fetchone.return_value = (8, 3)
             result = self.worker.execute("signal_digest", MONDAY)
-            self.assertIn("8 señales", result["message"])
+            self.assertIn("Señales en 24 h: 8", result["message"])
             connect.assert_called_once_with(reader=True)
 
     @unittest.skipUnless(os.getenv("BRAIN_TEST_MCP") == "1", "optional web runtime")

@@ -6,6 +6,7 @@ packages or enables automations.
 
 | Mode | Start | Requires |
 |---|---|---|
+| [Docker panel](brain-panel.md) | `make brain-up` | One checkout, Docker Compose v2 and two tokens |
 | Files only | Existing commands | No runtime dependencies |
 | Project context | `make brain-mcp` | Git, MCP SDK and one reviewed page |
 | Operational memory | `make brain-migrate`, then `make brain-record` | PostgreSQL and its driver. Recording also needs a connected source and a pinned unit |
@@ -113,8 +114,8 @@ New signals need no PR. Review durable changes through the existing
 
 Stop the server and restart without `BRAIN_SOURCE` to remove that tool.
 Run `make brain-db-stop` to retain the volume. Retention, backups and
-restoration belong to the operator. This pilot includes no background
-worker, automatic promotion, model calls or external connectors.
+restoration belong to the operator. The stdio process has no scheduler. The separate
+[web entry point](brain-panel.md) serves MCP and scheduled reports together.
 
 ## Verify
 

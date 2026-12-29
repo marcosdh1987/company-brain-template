@@ -44,8 +44,8 @@ python3 scripts/proactive.py check    # the contract, on its own
 
 A manual run executes no model and reads no source. It checks the gates,
 appends one content-free line to `state/runs.jsonl`, and prints the instruction
-to hand to the assistant. Unattended execution is a v2.5 runtime; the contract
-it will run under is already enforced.
+to hand to the assistant. The [Docker panel](../docs/brain-panel.md) can schedule
+three built-in reports when this instance authorizes them.
 
 ## Rules
 

@@ -70,7 +70,7 @@ class Workers:
         if job == "signal_digest":
             self.check_source()
         fingerprint = json.dumps([entry, self.source, cfg["runtimes"]], sort_keys=True)
-        return hashlib.sha256(fingerprint.encode()).hexdigest(), entry["timezone"]
+        return hashlib.sha256(fingerprint.encode()).hexdigest(), entry["timezone"], entry["trigger"]["schedule"]
 
     def check_source(self):
         if not self.source or not os.getenv("BRAIN_READER_DSN"):
@@ -82,7 +82,7 @@ class Workers:
             text = self.page["markdown"]
             pending = len(re.findall(r"\bPENDING VALIDATION\b", text, re.I))
             blocked = len(re.findall(r"\bBLOCKED\b", text, re.I))
-            return f"{pending} menciones pendientes · {blocked} bloqueadas"
+            return f"Pendientes: {pending} · Bloqueos: {blocked}"
         if job == "source_review":
             connected = [s for s in self.config()["sources"] if s["status"] == "connected"]
             threshold = (now - timedelta(days=90)).date().isoformat()
@@ -96,7 +96,7 @@ class Workers:
                        WHERE unit = %s AND source = %s AND observed_at > %s AND observed_at <= %s""",
                     (self.unit, self.source, now - timedelta(days=1), now),
                 ).fetchone()
-            return f"{count} señales en 24 h · {items} categorías · sin validar"
+            return f"Señales en 24 h: {count} · Categorías: {items} · sin validar"
         raise Blocked("Tarea desconocida.")
 
     def execute(self, job, now, automatic=False):
@@ -120,7 +120,8 @@ class Workers:
         setting = self.state["settings"].get(job, {})
         default = dict(days=list(DAYS[:5]), time="08:00", enabled=False)
         try:
-            key, zone = self.policy(job)
+            key, zone, schedule = self.policy(job)
+            default.update(days=schedule["days"], time=schedule["time"])
             return dict(default, **{k: setting[k] for k in ("days", "time") if k in setting},
                         active=bool(setting.get("enabled") and setting.get("key") == key),
                         timezone=zone, reason="")
@@ -148,7 +149,7 @@ class Workers:
                         or any(day not in DAYS for day in days)
                         or not isinstance(time, str) or not proactive.TIME_RE.fullmatch(time)):
                     raise Blocked("Seleccioná días y un horario válido.")
-                key, _ = self.policy(job)
+                key, _, _ = self.policy(job)
                 self.state["settings"][job] = dict(data, key=key)
             self.save()
 
