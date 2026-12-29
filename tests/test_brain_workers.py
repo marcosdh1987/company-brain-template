@@ -63,10 +63,38 @@ class WorkerTests(unittest.TestCase):
 
     def test_revocation_blocks_dispatch(self):
         self.worker.configure("project_review", SCHEDULE)
-        self.log.write_text("")
+        accepted = self.log.read_text()
+        self.log.write_text(accepted.replace("ACCEPTED", "REVOKED"))
         self.worker.tick(MONDAY)
-        self.assertFalse(self.worker.status()["runs"])
-        self.assertFalse(self.worker.status()["jobs"]["project_review"]["active"])
+        self.log.write_text(accepted)
+        restarted = self.restart()
+        restarted.tick(MONDAY)
+        run, = restarted.status()["runs"]
+        self.assertFalse(run["ok"])
+        self.assertIn("pausada", run["message"])
+        self.assertIn("aprobación", run["message"])
+        self.assertFalse(restarted.status()["jobs"]["project_review"]["active"])
+
+    def test_temporary_policy_errors_do_not_erase_schedule(self):
+        self.worker.configure("project_review", SCHEDULE)
+        for broken in ("{", json.dumps(dict(self.cfg, sources=[{"kind": "invalid"}]))):
+            self.policy.write_text(broken)
+            worker = self.restart()
+            worker.tick(MONDAY)
+            worker.tick(MONDAY)
+            self.assertTrue(worker.status()["jobs"]["project_review"]["retrying"])
+            self.assertTrue(worker.state["settings"]["project_review"]["enabled"])
+            self.assertFalse(worker.state["claims"])
+        self.assertEqual(len(worker.status()["runs"]), 2)
+        self.policy.write_text(json.dumps(self.cfg))
+        worker = self.restart()
+        worker.tick(MONDAY)
+        self.assertTrue(worker.status()["runs"][0]["ok"])
+
+    def test_digest_defaults_to_all_seven_days(self):
+        catalog = json.loads((self.root / "proactive/automation-catalog.json").read_text())
+        schedule = catalog["automations"]["signal_digest"]["default_trigger"]["schedule"]
+        self.assertEqual(schedule["days"], "mon tue wed thu fri sat sun".split())
 
     def test_validation(self):
         for data in [dict(SCHEDULE, days=[]), dict(SCHEDULE, time="25:15"),
@@ -98,6 +126,8 @@ class WorkerTests(unittest.TestCase):
         from brain_web import create_app
 
         admin, reader = "a" * 40, "b" * 40
+        # The configured source is no longer available at restart.
+        self.worker.source = "suspended"
         app = create_app(self.worker, admin, reader)
         with TestClient(app, base_url="http://127.0.0.1:8322") as client:
             self.assertEqual(client.get("/healthz").status_code, 200)
@@ -106,7 +136,8 @@ class WorkerTests(unittest.TestCase):
             self.assertEqual(client.post("/api/jobs/project_review/run").status_code, 401)
             result = client.post("/mcp", headers={"Accept": "application/json, text/event-stream"},
                                  json={"jsonrpc": "2.0", "method": "tools/list", "id": 1})
-            self.assertEqual(result.json()["result"]["tools"][0]["name"], "get_project_context")
+            self.assertEqual({tool["name"] for tool in result.json()["result"]["tools"]},
+                             {"get_project_context", "get_recent_signals"})
             client.headers["Authorization"] = "Bearer " + admin
             self.assertEqual(client.post("/mcp").status_code, 401)
             self.assertEqual(client.post("/api/jobs/project_review/schedule", json=SCHEDULE).status_code, 200)

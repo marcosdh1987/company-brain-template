@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'runtime/**'
+      - 'tests/docker_panel.py'
+      - 'proactive/proactive.config.example.json'
+      - 'Makefile'
       - 'scripts/brain_*.py'
       - 'proactive/automation-catalog.json'
       - 'scripts/proactive.py'
@@ -23,7 +26,7 @@ jobs:
         ports:
           - 5432/tcp
         options: >-
-          --health-cmd "pg_isready -U postgres -d brain_test"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d brain_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4

@@ -104,6 +104,43 @@ class RuntimeTests(unittest.TestCase):
         asyncio.run(asyncio.wait_for(check(), 30))
 
     @unittest.skipUnless(os.getenv("BRAIN_TEST_MCP") == "1", "optional MCP SDK")
+    def test_suspended_source_does_not_block_startup(self):
+        self.cfg["sources"][0]["status"] = "suspended"
+        self.policy.write_text(json.dumps(self.cfg))
+        app = runtime.server(self.root, "demo", self.sha, "demo")
+        self.assertIn(self.sha, str(asyncio.run(app.call_tool("get_project_context", {}))))
+        with patch.object(runtime, "connect") as connect:
+            with self.assertRaisesRegex(Exception, "Signals unavailable"):
+                asyncio.run(app.call_tool("get_recent_signals", {}))
+            connect.assert_not_called()
+
+    @unittest.skipUnless(os.getenv("BRAIN_TEST_MCP") == "1", "optional MCP SDK")
+    def test_slow_signal_read_yields_to_event_loop(self):
+        import threading
+        release = threading.Event()
+        started = threading.Event()
+        app = runtime.server(self.root, "demo", self.sha, "demo")
+
+        def slow(**kwargs):
+            started.set()
+            release.wait(3)
+            raise OSError("database offline")
+
+        async def exercise():
+            request = asyncio.create_task(app.call_tool("get_recent_signals", {}))
+            try:
+                self.assertTrue(await asyncio.to_thread(started.wait, 2))
+                await app.call_tool("get_project_context", {})
+                self.assertFalse(request.done())
+            finally:
+                release.set()
+                with self.assertRaisesRegex(Exception, "Signals unavailable"):
+                    await request
+
+        with patch.object(runtime, "connect", side_effect=slow):
+            asyncio.run(exercise())
+
+    @unittest.skipUnless(os.getenv("BRAIN_TEST_MCP") == "1", "optional MCP SDK")
     def test_revoke_live(self):
         app = runtime.server(self.root, "demo", self.sha, "demo")
         self.cfg["sources"][0]["status"] = "revoked"

@@ -10,7 +10,7 @@ services:
     volumes:
       - data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "brain"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "brain"]
       interval: 3s
       timeout: 3s
       retries: 15

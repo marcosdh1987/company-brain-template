@@ -80,7 +80,7 @@ without a change to the catalog:
 | `monthly_business_review` | planned: no skill ships yet | scheduled, monthly | 2 | none | no |
 | `project_review` | local review markers | scheduled, weekly | 2 | pinned work unit | no |
 | `source_review` | local source freshness check | scheduled, weekly | 2 | proactive configuration | no |
-| `signal_digest` | local 24-hour counts | scheduled, weekly | 2 | connected internal source and PostgreSQL | no |
+| `signal_digest` | local 24-hour counts | scheduled, daily | 2 | connected internal source and PostgreSQL | no |
 
 The [Docker panel](../brain-panel.md) runs only these last three built-in
 reports. Other entries remain under their own manual or approved runtime.

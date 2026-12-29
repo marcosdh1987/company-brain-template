@@ -98,7 +98,12 @@ The two other reports and Git-only MCP work without a database.
 The scheduler checks every ten seconds and revalidates policy before running.
 Each job runs automatically at most once per local date. The worker claims
 its slot before starting. A crash, a missed minute or a failed run does not
-cause a replay. Run manually if needed. Removing approval pauses the job.
+cause a replay. Run manually if needed. A revoked decision pauses the affected job and records the reason.
+An unreadable policy or validation failure blocks dispatch without deleting
+the schedule. The panel shows En espera and records the first failure in
+each incident per process. After repair, the next eligible slot runs normally.
+The signal digest defaults to every day. A custom schedule can leave gaps
+because the window always covers the previous 24 hours.
 Review policy changes and reactivate explicitly. Never scale this service
 above one replica per volume.
 

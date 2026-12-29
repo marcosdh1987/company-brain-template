@@ -23,6 +23,10 @@ class Blocked(Exception):
     pass
 
 
+class Revoked(Blocked):
+    """Only confirmed policy changes can persistently pause a schedule."""
+
+
 class Workers:
     """One process per instance. Persist claims before dispatch to avoid replay."""
 
@@ -30,6 +34,7 @@ class Workers:
         self.root, self.unit, self.revision, self.source = root, unit, revision, source
         self.page = brain.snapshot(root, unit, revision)
         self.lock = threading.RLock()
+        self.skipping = set()
         directory.mkdir(parents=True, exist_ok=True)
         self.path = directory / f"{unit}.json"
         self.state = proactive.load_json(self.path) if self.path.exists() else {
@@ -41,13 +46,22 @@ class Workers:
         tmp.write_text(json.dumps(self.state), encoding="utf-8")
         tmp.replace(self.path)
 
-    def config(self):
+    def config(self, job=None):
         try:
             modules = proactive.load_json(self.root / "brain.config.json")
             if modules["modules"].get("proactive") is not True:
                 raise Blocked("Activá el módulo proactive para usar esta función.")
             cfg = proactive.load_json(self.root / proactive.CONFIG_REL)
             errors, _ = proactive.validate(cfg, self.root, modules)
+            if errors and job:
+                # An unrelated validation error is not a withdrawal of consent.
+                entry = cfg.get("automations", {}).get(job, {})
+                runtime = next((r for r in cfg.get("runtimes", [])
+                                if r.get("id") == "brain-web"), {})
+                decisions = proactive.decisions(self.root)
+                for ref in (entry.get("decision"), runtime.get("approval")):
+                    if ref in decisions and decisions[ref] and not decisions[ref].upper().startswith("ACCEPTED"):
+                        raise Revoked("La aprobación de la tarea o del servicio dejó de estar vigente.")
             if errors or cfg["proactivity_level"] < 1:
                 raise Blocked("Revisá la configuración con make validate.")
             return cfg
@@ -56,7 +70,7 @@ class Workers:
 
     def policy(self, job):
         """An approved non-manual runtime and a local channel are required."""
-        cfg = self.config()
+        cfg = self.config(job)
         entry = proactive.effective(proactive.load_catalog(self.root), cfg)[job]
         if (entry["enabled"] is not True or entry["runtime"] != "brain-web"
                 or entry["trigger"]["mode"] != "scheduled"
@@ -65,9 +79,12 @@ class Workers:
                            for r in cfg["runtimes"])
                 or not any(c["id"] == entry["channel"] and c["kind"] == "file"
                            for c in cfg["channels"])):
-            raise Blocked("Requiere habilitación para brain-web en proactive.config.json.")
+            raise Revoked("Requiere habilitación para brain-web en proactive.config.json.")
         ZoneInfo(entry["timezone"])
         if job == "signal_digest":
+            if any(s.get("id") == self.source and s.get("status") == "revoked"
+                   for s in cfg["sources"]):
+                raise Revoked("Se revocó el acceso a la fuente de señales.")
             self.check_source()
         fingerprint = json.dumps([entry, self.source, cfg["runtimes"]], sort_keys=True)
         return hashlib.sha256(fingerprint.encode()).hexdigest(), entry["timezone"], entry["trigger"]["schedule"]
@@ -112,9 +129,12 @@ class Workers:
                 ok, message = False, "Verificá los permisos, la fuente y la conexión."
             run = dict(job=job, time=now.isoformat(), automatic=automatic,
                        ok=ok, message=message, revision=self.revision[:8])
-            self.state["runs"] = [run, *self.state["runs"][:99]]
-            self.save()
+            self.remember(run)
             return run
+
+    def remember(self, run):
+        self.state["runs"] = [run, *self.state["runs"][:99]]
+        self.save()
 
     def describe(self, job):
         setting = self.state["settings"].get(job, {})
@@ -122,14 +142,18 @@ class Workers:
         try:
             key, zone, schedule = self.policy(job)
             default.update(days=schedule["days"], time=schedule["time"])
-            return dict(default, **{k: setting[k] for k in ("days", "time") if k in setting},
+            changed = bool(setting.get("enabled") and setting.get("key") != key)
+            return dict(default, pause=changed, **{k: setting[k] for k in ("days", "time") if k in setting},
                         active=bool(setting.get("enabled") and setting.get("key") == key),
-                        timezone=zone, reason="")
+                        timezone=zone, reason="Cambió la política de la tarea." if changed else "")
+        except Revoked as exc:
+            return dict(default, active=False, timezone="UTC", reason=str(exc), pause=True)
         except Blocked as exc:
             reason = str(exc)
         except Exception:
             reason = "Revisá el catálogo, la autorización y la zona horaria."
-        return dict(default, active=False, timezone="UTC", reason=reason)
+        return dict(default, active=False, timezone="UTC", reason=reason, pause=False,
+                    retrying=bool(setting.get("enabled")))
 
     def status(self):
         with self.lock:
@@ -166,8 +190,20 @@ class Workers:
                     continue
                 current = self.describe(job)
                 if not current["active"]:
-                    self.configure(job, {"enabled": False})
+                    if current["pause"]:
+                        setting["enabled"] = False
+                        self.skipping.discard(job)
+                        label = "Programación pausada"
+                    elif job in self.skipping:
+                        continue
+                    else:
+                        self.skipping.add(job)
+                        label = "Ejecución suspendida temporalmente"
+                    self.remember(dict(job=job, time=now.isoformat(), automatic=True,
+                                       ok=False, revision=self.revision[:8],
+                                       message=f"{label}. {current['reason']}"))
                     continue
+                self.skipping.discard(job)
                 local = now.astimezone(ZoneInfo(current["timezone"]))
                 day = local.date().isoformat()
                 if (DAYS[local.weekday()] in current["days"]

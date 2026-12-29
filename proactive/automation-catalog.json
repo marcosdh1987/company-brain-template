@@ -855,7 +855,13 @@
         "mode": "scheduled",
         "schedule": {
           "days": [
-            "mon"
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
           ],
           "time": "08:00"
         }

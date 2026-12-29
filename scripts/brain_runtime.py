@@ -126,15 +126,18 @@ def server(root, unit, revision, source=None, *, http=False):
         return page
 
     if source:
-        authorize(root, unit, source)
+        from anyio import to_thread
+
+        def read_signals():
+            authorize(root, unit, source)
+            with connect(reader=True) as db:
+                return recent(db, unit, source)
 
         @app.tool()
-        def get_recent_signals() -> dict:
+        async def get_recent_signals() -> dict:
             """List up to 20 unconfirmed observations for the configured source."""
             try:
-                authorize(root, unit, source)
-                with connect(reader=True) as db:
-                    return recent(db, unit, source)
+                return await to_thread.run_sync(read_signals)
             except Exception:
                 raise ValueError("Signals unavailable. Check policy and reader access.") from None
 

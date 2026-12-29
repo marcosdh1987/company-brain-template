@@ -42,7 +42,7 @@ function card(id, job, index) {
   const el = $("#card").content.firstElementChild.cloneNode(true);
   const find = s => el.querySelector(s);
   find("small").textContent = "TAREA 0" + (index + 1);
-  find("span").textContent = job.active ? "Activa · " + job.time : "Manual";
+  find("span").textContent = job.active ? "Activa · " + job.time : (job.retrying ? "En espera" : "Manual");
   find("span").classList.toggle("on", job.active);
   find("h3").textContent = titles[id][0];
   find("p").textContent = titles[id][1];
