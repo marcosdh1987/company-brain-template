@@ -45,7 +45,7 @@ CATALOG = {"daily_brief", "email_digest", "communications_digest",
            "prepare_meeting", "follow_up_reminder", "meeting_knowledge_ingestion",
            "weekly_management_review", "strategic_radar",
            "knowledge_consolidation", "brain_health_check", "end_of_day_review",
-           "monthly_business_review"}
+           "monthly_business_review", "project_review", "source_review", "signal_digest"}
 # Names that belong to one vendor. A generic skill names a kind of source.
 VENDORS = re.compile(r"\b(slack|teams|gmail|outlook|google|microsoft|claude|"
                      r"chatgpt|openai|anthropic|notion|jira|salesforce)\b", re.I)
@@ -116,7 +116,7 @@ class ProactiveContract(unittest.TestCase):
         return cfg
 
     # --- the catalog -------------------------------------------------------
-    def test_catalog_has_the_twelve_automations_and_is_consistent(self):
+    def test_catalog_has_the_expected_automations_and_is_consistent(self):
         catalog = proactive.load_catalog()
         self.assertEqual(set(catalog), CATALOG)
         self.assertEqual(proactive.validate_catalog(catalog), [])

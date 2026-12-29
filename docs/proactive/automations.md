@@ -78,10 +78,12 @@ without a change to the catalog:
 | `brain_health_check` | command `make validate` | scheduled, weekly | 2 | none | no |
 | `end_of_day_review` | skill `end_of_day_review` | on-demand | 3 | none | manual only: it needs the person's answers |
 | `monthly_business_review` | planned: no skill ships yet | scheduled, monthly | 2 | none | no |
+| `project_review` | local review markers | scheduled, weekly | 2 | pinned work unit | no |
+| `source_review` | local source freshness check | scheduled, weekly | 2 | proactive configuration | no |
+| `signal_digest` | local 24-hour counts | scheduled, daily | 2 | connected internal source and PostgreSQL | no |
 
-Skills are reused, never duplicated: nine of the twelve run a skill that exists
-for on-demand use, one runs the existing gate, and one is declared as planned
-so the catalog says so instead of pretending.
+The [Docker panel](../brain-panel.md) runs only these last three built-in
+reports. Other entries remain under their own manual or approved runtime.
 
 `make automations` prints this table as your instance sees it.
 

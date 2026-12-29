@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automatizaciones · Company Brain</title>
+<link rel="stylesheet" href="/panel.css">
+<script defer src="/panel.js"></script>
+</head>
+<body>
+<header><div class="wrap"><strong><b>CB</b> Company Brain</strong><button id="logout" hidden>Salir</button></div></header>
+<main class="wrap">
+<form id="login" class="box">
+<small>ACCESO LOCAL</small><h1>Panel de gestión</h1>
+<label for="key">Token de administración</label>
+<input type="password" autocomplete="off" id="key" required placeholder="BRAIN_ADMIN_TOKEN">
+<button class="primary">Entrar al panel</button>
+</form>
+<p id="notice" role="status"></p>
+<section id="panel" hidden>
+<small id="revision"></small>
+<h1>Automatizaciones</h1>
+<div class="line"><p id="summary"></p><button id="copy">Copiar URL de MCP</button></div>
+<div id="cards"></div>
+<div class="line"><h2>Actividad reciente</h2><button id="refresh">Actualizar</button></div>
+<div id="history" class="box"></div>
+</section>
+</main>
+<template id="card">
+<article class="box">
+<div class="line"><small></small><span></span></div>
+<h3></h3><p></p>
+<button class="run">Ejecutar ahora</button>
+<details><summary>Programación</summary>
+<div class="reason"></div>
+<fieldset>
+<legend>Días de ejecución</legend><div class="days"></div>
+<label>Hora local <input type="time" required></label>
+<div class="zone"></div>
+<div class="actions"><button class="save primary">Programar</button><button class="pause">Pausar</button></div>
+</fieldset>
+</details>
+</article>
+</template>
+</body></html>

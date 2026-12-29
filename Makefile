@@ -85,3 +85,31 @@ opencode-doctor:  ## Check opencode install, which .env is loaded, and endpoint 
 	  if curl -fsS --max-time 4 "$$GATEWAY_BASE_URL/models" -H "Authorization: Bearer $$GATEWAY_TOKEN" >/dev/null 2>&1; then echo "✅ AI Gateway reachable: $$GATEWAY_BASE_URL"; \
 	  else echo "❌ AI Gateway unreachable: $$GATEWAY_BASE_URL (is the gateway running on :4000 and GATEWAY_TOKEN correct?)"; fi; \
 	else echo "–  AI Gateway: GATEWAY_BASE_URL not set (using direct ollama/lmstudio providers)"; fi
+
+# Optional modules. No install, database or listener on the default path.
+BRAIN_PYTHON ?= python3
+.PHONY: brain-mcp brain-migrate brain-record brain-db-up brain-db-stop
+brain-mcp:  ## Serve the selected project on MCP stdio
+	@$(BRAIN_PYTHON) scripts/brain_runtime.py serve
+
+brain-migrate:  ## Apply the optional PostgreSQL schema
+	@$(BRAIN_PYTHON) scripts/brain_runtime.py migrate
+
+brain-record:  ## Read one signal reference from stdin
+	@$(BRAIN_PYTHON) scripts/brain_runtime.py record
+
+brain-db-up:  ## Start a dedicated local PostgreSQL instance
+	docker compose -f runtime/compose.yaml up -d --wait
+
+brain-db-stop:  ## Stop local PostgreSQL and keep its volume
+	docker compose -f runtime/compose.yaml stop
+
+.PHONY: brain-up brain-stop brain-job
+brain-up:  ## Build and start the local panel, scheduler and HTTP MCP
+	docker compose -f runtime/web.compose.yaml up --build -d --wait
+
+brain-stop:  ## Stop the web runtime, preserving schedules
+	docker compose -f runtime/web.compose.yaml stop
+
+brain-job:  ## Run one local report manually, e.g. JOB=project_review
+	@$(BRAIN_PYTHON) scripts/brain_workers.py "$(JOB)"

@@ -1,0 +1,10 @@
+**
+!runtime/
+!runtime/*.txt
+!runtime/web/
+!runtime/web/*
+!scripts/
+!scripts/brain_runtime.py
+!scripts/brain_workers.py
+!scripts/brain_web.py
+!scripts/proactive.py

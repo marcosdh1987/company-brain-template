@@ -1,0 +1,31 @@
+name: ${BRAIN_INSTANCE:?Choose a unique Compose project for this brain}
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: runtime/Dockerfile
+    ports:
+      - "127.0.0.1:${BRAIN_WEB_PORT:-8322}:8322"
+    environment:
+      BRAIN_COMMIT: ${BRAIN_COMMIT:?Choose a full reviewed commit SHA}
+      BRAIN_UNIT: ${BRAIN_UNIT:?Select one work unit}
+      BRAIN_ADMIN_TOKEN: ${BRAIN_ADMIN_TOKEN:?Set a separate random admin token}
+      BRAIN_MCP_TOKEN: ${BRAIN_MCP_TOKEN:?Set a separate random MCP token}
+      BRAIN_SOURCE: ${BRAIN_SOURCE:-}
+      BRAIN_READER_DSN: ${BRAIN_READER_DSN:-}
+    volumes:
+      - "${BRAIN_CHECKOUT:-..}:/brain:ro"
+      - worker-data:/state
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8322/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  worker-data:

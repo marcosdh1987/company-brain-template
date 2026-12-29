@@ -18,6 +18,8 @@ given task. Load only the sections the active task needs.
 
 | If the task is… | Read |
 |---|---|
+| Choosing a Company Brain or Project Brain and understanding the ontology | [Knowledge model](docs/knowledge-model.md) |
+| Deciding whether to start MCP, Docker or PostgreSQL | [Service activation](runtime/README.md) |
 | Any work (always) | [`AGENTS.md`](AGENTS.md), `02-organization/ai-policy.md` |
 | Understanding the business or vocabulary | `00-context/` + `00-context/glossary.md` |
 | Working on a client engagement, opportunity, product, or initiative | `03-work/<work-unit>/overview.md` (check its `tier` first) |
