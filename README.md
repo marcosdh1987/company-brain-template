@@ -40,6 +40,13 @@ documents carries a status (`CONFIRMED` / `PENDING VALIDATION` / `INFERRED` /
 `SUPERSEDED` / `BLOCKED`) and a source. The full rules live in
 [`AGENTS.md`](AGENTS.md) — the single source of operating instructions.
 
+## Company Brain or Project Brain?
+
+Read the [knowledge model](docs/knowledge-model.md) to choose a scope, trace
+a decision to evidence and see how projects relate to shared policy. Direct
+use with Claude Code or Codex requires no service. See the
+[activation guide](runtime/README.md) when you need MCP, the panel or PostgreSQL.
+
 ## When to use it (and when not to)
 
 **Not on day one of a single-repo project.** There, the project brain lives
