@@ -59,6 +59,10 @@ The planned parts are designed in
 `docs/superpowers/specs/2026-12-03-proactive-runtime-design.md` and scheduled
 for v2.5. Nothing in v2.4 runs unattended.
 
+The [optional local runtime](../optional-runtime.md) adds a manual PostgreSQL
+adapter for a subset of signals. It leaves the run log and scheduled automation
+contract unchanged.
+
 ## The signal contract
 
 A **signal** is one normalized observation. It is the unit every later step

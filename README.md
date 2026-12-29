@@ -160,9 +160,17 @@ changed, prepare information before it is asked for.
 
 Start at [`docs/proactive/README.md`](docs/proactive/README.md).
 
+## Optional local runtime
+
+Start with files and Git. When a project needs conversational access, serve
+one reviewed work-unit page over MCP stdio. Add PostgreSQL independently
+for operational references, or enable both to query recent signals. All
+adapters ship here and stay off until invoked. See the
+[activation guide](docs/optional-runtime.md) for setup, tests and rollback.
+
 ## Working with code repos: the workspace model
 
-The brain never contains code and code repos are **never submodules** of the
+The brain never contains client application code and code repos are **never submodules** of the
 brain. The layout is hub-and-spoke with sibling clones:
 
 ```text
